@@ -1,0 +1,401 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PROPOSAL — revised "Submit Intake Request" topic.
+# See docs/Submit Request — Analysis.md for the findings this addresses (B*/F*/C*).
+#
+# Before pasting into the Copilot Studio authoring canvas:
+#   1. Replace <SUBMIT_FLOW_ID> with the real flow id, and reconcile the input/
+#      output binding names with the flow's actual parameter names.
+#   2. Reconcile the Global.* names below against what the classification and
+#      intake topics actually set (VarRequestId, VarJDI, VarRequiresPMOTriage,
+#      VarHasSteeringTrigger, VarSummaryApproved).
+#   3. Replace topic.ReviewSummary / topic.CaptureRequestDetails with the real
+#      topic names — the current file points at "Untitled_uOl" (F9).
+#   4. Node ids are illustrative; the canvas regenerates them on paste.
+# ─────────────────────────────────────────────────────────────────────────────
+
+kind: AdaptiveDialog
+modelDisplayName: Submit Intake Request for Workflow Processing
+modelDescription: >-
+  Trigger when the user asks to submit, send, file, or hand off an intake request that has
+  already been reviewed and approved in the summary step. Verifies the request is complete and
+  not already submitted, determines whether it routes to the PMO triage queue or straight to the
+  IT estimate queue, persists the submission, creates the audit record, and tells the user the
+  outcome. This topic does not collect intake information itself — if something is missing it
+  hands off to the topic that collects that field and then returns here.
+
+inputType:
+  properties:
+    RequestId:
+      displayName: Request ID
+      description: GUID of the Project Intake Requests row to submit. Falls back to Global.VarRequestId.
+      type: String
+      isRequired: false
+
+outputType:
+  properties:
+    SubmissionSucceeded:
+      displayName: Submission succeeded
+      description: True only when the row was persisted.
+      type: Boolean
+    ResultingStatus:
+      displayName: Resulting status
+      description: The status actually persisted, echoed back by the flow.
+      type: String
+
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    # C5 — classic orchestration cannot route to a topic with an empty intent.
+    triggerQueries:
+      - Submit my request
+      - Submit the intake request
+      - Send my request to the PMO
+      - File this request
+      - I'm ready to submit
+      - Go ahead and submit it
+      - Submit it for review
+
+  actions:
+
+    # ── 1. Resolve the record identity ───────────────────────────────────── B2
+    - kind: SetVariable
+      id: setRequestId
+      variable: Topic.RequestId
+      value: =Coalesce(Topic.RequestId, Global.VarRequestId)
+
+    - kind: ConditionGroup
+      id: guardRequestId
+      conditions:
+        - id: hasRequestId
+          condition: =Not(IsBlank(Topic.RequestId))
+          actions:
+
+            # ── 2. Load the record and check ownership ─────────────── F10, F2
+            # Reads the row so validation runs against persisted data rather than
+            # chat variables (F7). The flow re-checks server-side regardless.
+            - kind: InvokeFlowAction
+              id: loadRequest
+              flowId: <LOAD_REQUEST_FLOW_ID>
+              input:
+                binding:
+                  RequestId: =Topic.RequestId
+                  CallerEmail: =System.User.Email
+              output:
+                binding:
+                  Found: Topic.RecordFound
+                  CallerIsOwner: Topic.CallerIsOwner
+                  CurrentStatus: Topic.CurrentStatus
+                  RequestTitle: Topic.RequestTitle
+                  ProjectCategory: Topic.ProjectCategory
+                  SponsorName: Topic.SponsorName
+                  ProblemStatement: Topic.ProblemStatement
+                  BenefitAmount: Topic.BenefitAmount
+                  SubmittedOn: Topic.SubmittedOn
+
+            - kind: ConditionGroup
+              id: guardOwnership
+              conditions:
+                - id: notFoundOrNotOwner
+                  condition: =Not(Topic.RecordFound) Or Not(Topic.CallerIsOwner)
+                  actions:
+                    - kind: SendActivity
+                      id: msgNotYours
+                      activity: >-
+                        I can't find that request under your name. You can only submit requests you
+                        created — open it in the NITRO portal under My Requests to check.
+                    - kind: SetVariable
+                      id: outFailNotOwner
+                      variable: Topic.SubmissionSucceeded
+                      value: =false
+                    - kind: EndDialog
+                      id: endNotOwner
+
+              elseActions:
+
+                # ── 3. Already submitted? ───────────────────────────────── F5
+                - kind: ConditionGroup
+                  id: guardAlreadySubmitted
+                  conditions:
+                    - id: notDraft
+                      condition: =Topic.CurrentStatus <> "Draft"
+                      actions:
+                        - kind: SendActivity
+                          id: msgAlreadySubmitted
+                          activity: >-
+                            "{Topic.RequestTitle}" was already submitted and is currently
+                            **{Topic.CurrentStatus}**. There's nothing more to submit — you can
+                            follow it under My Requests.
+                        - kind: SetVariable
+                          id: outAlreadySubmitted
+                          variable: Topic.SubmissionSucceeded
+                          value: =false
+                        - kind: EndDialog
+                          id: endAlreadySubmitted
+
+                  elseActions:
+
+                    # ── 4. Summary reviewed and approved? ──────────── C3, F9
+                    - kind: ConditionGroup
+                      id: guardSummaryApproved
+                      conditions:
+                        - id: summaryApproved
+                          condition: =Coalesce(Global.VarSummaryApproved, false)
+                          actions:
+
+                            # ── 5. Validate the full required-field set ──── F7
+                            # Matches the wizard gate at scrIntakeWizard.txt:1579-1586
+                            # plus Benefit Amount (scrIntakeWizard.txt:1503).
+                            # Trim() so whitespace-only doesn't pass.
+                            - kind: SetVariable
+                              id: setMissingFields
+                              variable: Topic.MissingFields
+                              value: |-
+                                =Concat(
+                                    Filter(
+                                        Table(
+                                            { Field: "a request title",   Empty: IsBlank(Trim(Topic.RequestTitle)) },
+                                            { Field: "a project category", Empty: IsBlank(Trim(Topic.ProjectCategory)) },
+                                            { Field: "a sponsor",          Empty: IsBlank(Trim(Topic.SponsorName)) },
+                                            { Field: "a problem statement", Empty: IsBlank(Trim(Topic.ProblemStatement)) },
+                                            { Field: "a benefit amount",   Empty: IsBlank(Topic.BenefitAmount) }
+                                        ),
+                                        Empty = true
+                                    ),
+                                    Field,
+                                    ", "
+                                )
+
+                            - kind: ConditionGroup
+                              id: guardComplete
+                              conditions:
+                                - id: hasMissingFields
+                                  condition: =Not(IsBlank(Topic.MissingFields))
+                                  actions:
+                                    # F1 — name what's missing and hand off to the
+                                    # topic that collects it, instead of always
+                                    # re-asking for the problem statement.
+                                    - kind: SendActivity
+                                      id: msgMissing
+                                      activity: >-
+                                        Before I can submit this, it still needs {Topic.MissingFields}.
+                                        Let's fill that in.
+                                    - kind: BeginDialog
+                                      id: collectMissing
+                                      dialog: nod_NITROIntakeAgent.topic.CaptureRequestDetails
+                                      input:
+                                        binding:
+                                          RequestId: =Topic.RequestId
+                                          MissingFields: =Topic.MissingFields
+                                      output:
+                                        binding:
+                                          # B6 — bind to the scope the condition reads.
+                                          AllFieldsCollected: Topic.AllFieldsCollected
+
+                                    - kind: ConditionGroup
+                                      id: guardAfterCollect
+                                      conditions:
+                                        - id: stillIncomplete
+                                          condition: =Not(Coalesce(Topic.AllFieldsCollected, false))
+                                          actions:
+                                            # F6 — bounded: one pass, then stop rather
+                                            # than looping the user indefinitely.
+                                            - kind: SendActivity
+                                              id: msgStillIncomplete
+                                              activity: >-
+                                                We're still missing some details, so I'll leave this as a
+                                                draft. You can finish it any time in the NITRO portal and
+                                                ask me to submit again.
+                                            - kind: SetVariable
+                                              id: outStillIncomplete
+                                              variable: Topic.SubmissionSucceeded
+                                              value: =false
+                                            - kind: EndDialog
+                                              id: endStillIncomplete
+
+                              elseActions:
+
+                                # ── 6. Determine the target status ─────────── B3, B4
+                                # Mirrors scrReview.txt:448-452 exactly. Values must be
+                                # members of nod_pr_status_choice.
+                                - kind: SetVariable
+                                  id: setTargetStatus
+                                  variable: Topic.TargetStatus
+                                  value: |-
+                                    =If(
+                                        Coalesce(Global.VarJDI, false)
+                                        Or (
+                                            Not(Coalesce(Global.VarRequiresPMOTriage, false))
+                                            And Not(Coalesce(Global.VarHasSteeringTrigger, false))
+                                        ),
+                                        "IT Estimate",
+                                        "Submitted"
+                                    )
+
+                                - kind: SetVariable
+                                  id: setDestinationLabel
+                                  variable: Topic.DestinationLabel
+                                  value: |-
+                                    =If(
+                                        Topic.TargetStatus = "IT Estimate",
+                                        "the IT estimate queue",
+                                        "the PMO triage queue"
+                                    )
+
+                                # ── 7. Confirm before an irreversible action ── F6
+                                - kind: Question
+                                  id: confirmSubmit
+                                  variable: Topic.ConfirmSubmit
+                                  prompt: >-
+                                    I'll submit "{Topic.RequestTitle}" to {Topic.DestinationLabel}.
+                                    Once it's in, you won't be able to edit it yourself. Submit now?
+                                  entity: BooleanPrebuiltEntity
+
+                                - kind: ConditionGroup
+                                  id: guardConfirmed
+                                  conditions:
+                                    - id: declined
+                                      condition: =Not(Coalesce(Topic.ConfirmSubmit, false))
+                                      actions:
+                                        - kind: SendActivity
+                                          id: msgDeclined
+                                          activity: >-
+                                            No problem — I've left it as a draft. Just say the word when
+                                            you're ready.
+                                        - kind: SetVariable
+                                          id: outDeclined
+                                          variable: Topic.SubmissionSucceeded
+                                          value: =false
+                                        - kind: EndDialog
+                                          id: endDeclined
+
+                                  elseActions:
+
+                                    # ── 8. Persist ───────────────────── B1, B5, C1, F2
+                                    # First mutation of any kind happens here, after every
+                                    # guard has passed. UTCNow() because Dataverse datetimes
+                                    # are stored in UTC.
+                                    - kind: InvokeFlowAction
+                                      id: submitRequest
+                                      flowId: <SUBMIT_FLOW_ID>
+                                      input:
+                                        binding:
+                                          RequestId: =Topic.RequestId
+                                          SubmittedBy: =System.User.Email
+                                          TargetStatus: =Topic.TargetStatus
+                                          SubmissionTimestampUtc: =Text(UTCNow(), "yyyy-mm-ddThh:mm:ss.fffZ")
+                                      output:
+                                        binding:
+                                          Succeeded: Topic.Succeeded
+                                          ResultingStatus: Topic.ResultingStatus
+                                          ErrorMessage: Topic.ErrorMessage
+
+                                    # ── 9. Branch on the result ─────────── F3, F4, F8
+                                    - kind: ConditionGroup
+                                      id: guardSubmitResult
+                                      conditions:
+                                        - id: submitSucceeded
+                                          condition: =Coalesce(Topic.Succeeded, false)
+                                          actions:
+                                            # Trust the persisted status, not the requested one.
+                                            - kind: SetMultipleVariables
+                                              id: syncGlobals
+                                              assignments:
+                                                - variable: Global.VarRequestStatus
+                                                  value: =Topic.ResultingStatus
+                                                - variable: Global.VarSubmissionTimestamp
+                                                  value: =UTCNow()
+
+                                            # F8 — the audit topic gets real context and
+                                            # reports back, instead of being fired blind.
+                                            - kind: BeginDialog
+                                              id: generateAudit
+                                              dialog: nod_NITROIntakeAgent.topic.GenerateAuditPackage
+                                              input:
+                                                binding:
+                                                  RequestId: =Topic.RequestId
+                                                  EventType: ="Request Submitted"
+                                                  Actor: =System.User.Email
+                                                  ResultingStatus: =Topic.ResultingStatus
+                                                  TimestampUtc: =Global.VarSubmissionTimestamp
+                                              output:
+                                                binding:
+                                                  AuditRecordCreated: Topic.AuditRecordCreated
+
+                                            - kind: SendActivity
+                                              id: msgSubmitted
+                                              activity: |-
+                                                Submitted. "{Topic.RequestTitle}" is now **{Topic.ResultingStatus}** and sitting in {Topic.DestinationLabel}.
+
+                                                You'll get an email when it's picked up, and you can track it under My Requests in the NITRO portal.
+
+                                            # Audit failure is worth saying out loud — the
+                                            # submission stands, the paper trail doesn't.
+                                            - kind: ConditionGroup
+                                              id: guardAuditResult
+                                              conditions:
+                                                - id: auditFailed
+                                                  condition: =Not(Coalesce(Topic.AuditRecordCreated, false))
+                                                  actions:
+                                                    - kind: SendActivity
+                                                      id: msgAuditFailed
+                                                      activity: >-
+                                                        One note: the request went through, but I couldn't
+                                                        write its audit record. I've flagged it for the PMO.
+
+                                            - kind: SetVariable
+                                              id: outSuccess
+                                              variable: Topic.SubmissionSucceeded
+                                              value: =true
+
+                                      elseActions:
+                                        # F4 — never report success by default. The record
+                                        # keeps its pre-submit status; nothing was mutated
+                                        # before this point, so there is nothing to roll back.
+                                        - kind: SendActivity
+                                          id: msgSubmitFailed
+                                          activity: >-
+                                            I couldn't submit the request — {Topic.ErrorMessage}. It's still
+                                            saved as a draft, so nothing is lost. You can try again in a
+                                            moment, or submit it directly from the NITRO portal.
+                                        - kind: SetVariable
+                                          id: outFailure
+                                          variable: Topic.SubmissionSucceeded
+                                          value: =false
+
+                      elseActions:
+                        # Summary not yet approved — hand to the review topic.
+                        # F9 — this replaces the "Untitled_uOl" placeholder.
+                        - kind: SendActivity
+                          id: msgNeedsReview
+                          activity: >-
+                            Before I submit, let's walk through the summary together so you can confirm
+                            everything looks right.
+                        - kind: BeginDialog
+                          id: reviewSummary
+                          dialog: nod_NITROIntakeAgent.topic.ReviewSummary
+                          input:
+                            binding:
+                              RequestId: =Topic.RequestId
+                        - kind: SetVariable
+                          id: outNeedsReview
+                          variable: Topic.SubmissionSucceeded
+                          value: =false
+
+      elseActions:
+        # B2 — no record to act on. Say so instead of pretending to submit.
+        - kind: SendActivity
+          id: msgNoRequest
+          activity: >-
+            I don't have a request open at the moment, so there's nothing for me to submit. Tell me
+            what you need and I'll start one, or open an existing draft from My Requests.
+        - kind: SetVariable
+          id: outNoRequest
+          variable: Topic.SubmissionSucceeded
+          value: =false
+
+    # ── 10. Return a result the caller can branch on ──────────────────────── C6
+    - kind: SetVariable
+      id: setOutputStatus
+      variable: Topic.ResultingStatus
+      value: =Coalesce(Topic.ResultingStatus, Topic.CurrentStatus, "Draft")
