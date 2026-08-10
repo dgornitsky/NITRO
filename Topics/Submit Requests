@@ -1,0 +1,57 @@
+kind: AdaptiveDialog
+modelDisplayName: Submit Intake Request for Workflow Processing
+modelDescription: Trigger when an intake request has been validated and approved for submission. Set request status, create the audit record, invoke workflow processing, handle success or failure responses, and communicate the outcome to the user. Do not collect or modify intake information.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: ConditionGroup
+      id: conditionGroup_56RQNI
+      conditions:
+        - id: conditionItem_ewnhff
+          condition: =Global.VarSummaryApproved = true
+          actions:
+            - kind: SetMultipleVariables
+              id: setVariable_Feg2dq
+              assignments:
+                - variable: Global.VarRequestStatus
+                  value: Under PMO Review
+
+                - variable: Global.varSubmissionTimestamp
+                  value: Now()
+
+            - kind: ConditionGroup
+              id: conditionGroup_AWafsy
+              conditions:
+                - id: conditionItem_9A35Cq
+                  condition: =IsBlank(Global.problemStatementText) || IsBlank(Global.VarRequestTitle) || IsBlank(Global.VarProjectCategory)
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_RmnjTz
+                      activity: The request is missing required information and cannot be submitted yet.
+
+                    - kind: BeginDialog
+                      id: HyNOWS
+                      input: {}
+                      dialog: nod_NITROIntakeAgent.topic.CaptureNeed
+                      output:
+                        binding:
+                          problemStatementText: Topic.problemStatementText
+
+              elseActions:
+                - kind: BeginDialog
+                  id: HvWFZL
+                  dialog: nod_NITROIntakeAgent.topic.GenerateAuditPackage
+
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_y2zwOU
+          activity: I can't submit the request until the intake summary has been reviewed and approved.
+
+        - kind: BeginDialog
+          id: 6RMKjt
+          dialog: nod_NITROIntakeAgent.topic.Untitled_uOl
+
+inputType: {}
+outputType: {}
