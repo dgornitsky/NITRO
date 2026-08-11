@@ -1,0 +1,23 @@
+kind: AdaptiveDialog
+modelDisplayName: Generate Intake Audit Documentation
+modelDescription: Trigger when intake documentation, traceability records, or audit evidence must be generated for review or compliance purposes. Compile intake details, decision history, supporting metadata, and system-generated tracking information into an audit-ready package. Use only for documentation and traceability activities; do not perform analysis, governance reviews, or request submission actions.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SendActivity
+      id: sendActivity_zQP2Sn
+      activity: Generating NITRO Audit Package...
+
+    - kind: SetVariable
+      id: setVariable_B0pzko
+      variable: Global.NITROAuditPackage
+      value: "Agent Name: NITRO Intake Agent  Purpose: Collects project intake requests and supports PMO processes.  Primary Functions: - Project intake - Estimate requests - Governance reviews - Agent reviews  Child Agents: - Agent Auditor  Review Date: {System.CurrentTime}. PMO Focus: Project intake and governance.  Audit Capabilities: Uses Agent Auditor child agent.  Review Areas: - Instructions - Topics - Governance - Readiness"
+
+    - kind: SendActivity
+      id: sendActivity_D3WqMb
+      activity: Submitting NITRO audit package to Agent Auditor.
+
+inputType: {}
+outputType: {}

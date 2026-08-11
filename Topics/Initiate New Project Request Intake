@@ -1,0 +1,47 @@
+kind: AdaptiveDialog
+modelDisplayName: Initiate New Project Request Intake
+modelDescription: Trigger when a user wants to start a new project request and requires guidance through the NITRO intake process. Establish the intake session, explain the process, collect initial context, and direct the user into the appropriate discovery and intake workflow. Use only for initiation of new project requests; do not conduct PMO reviews, perform business impact analysis, or create Prism records.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SendActivity
+      id: sendActivity_MoFHH0
+      activity: |
+        I can help you submit a new NITRO request.
+
+        I'll ask a few quick questions to capture the details so it can be properly reviewed.
+
+    - kind: SetVariable
+      id: setVariable_YQRHFn
+      variable: Global.auditCorrelationIdText
+      value: =Text(Now())
+
+    - kind: InvokeFlowAction
+      id: invokeFlowAction_BG4y4o
+      input:
+        binding:
+          text: ="IntakeStarted"
+          text_1: =Global.auditCorrelationIdText
+          text_2: =Coalesce(Global.VarProjectIntakeRequestId, "(not yet captured)")
+          text_3: =System.User.DisplayName
+          text_4: =System.User.Email
+          text_5: =Text(Now())
+          text_6: =Coalesce(Global.VarProblemStatement, "(not yet captured)")
+          text_7: ="Draft"
+
+      output:
+        binding:
+          correlationid: Global.auditCorrelationIdText
+          success: Global.VarSuccess
+
+      flowId: ef0323ea-a67f-f111-ab0e-6045bd03e95a
+
+    - kind: BeginDialog
+      id: o9bEOX
+      input: {}
+      dialog: nod_NITROIntakeAgent.topic.CaptureNeed
+      output:
+        binding:
+          problemStatementText: Global.problemStatementText

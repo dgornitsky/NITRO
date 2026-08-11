@@ -1,0 +1,111 @@
+kind: AdaptiveDialog
+modelDisplayName: Classify Request Type and Governance Attributes
+modelDescription: Trigger after the business need has been captured and sufficient information exists to classify the request. Collect and validate governance attributes such as request type, business area, priority indicators, project characteristics, strategic alignment, and routing requirements. Use only for classification and categorization activities; do not perform discovery interviews, governance reviews, or request submission.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SearchAndSummarizeContent
+      id: xd55JU
+      variable: Global.VarRequestTitle
+      userInput: "=\"Generate a short, plain-language title (5-8 words, no jargon, no quotation marks) for a business/IT project request based on this description: \" & Global.problemStatementText"
+
+    - kind: SendActivity
+      id: sendActivity_giBmvS
+      activity: "I've drafted a title for this request: {Global.VarRequestTitle}"
+
+    - kind: Question
+      id: question_Tqbm4E
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarSponsorName
+      prompt: Who is the senior leader backing this project and making final decisions?
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_KkGN6T
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarSystemsAffected
+      prompt: Do you know which systems or teams this might touch? If not sure, just say "not sure."
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_category
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarProjectCategory
+      prompt: What area does this fall under — for example, a new report, a system change, or something else?
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_benefit
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarEstimatedBenefit
+      prompt: What's the main benefit you're expecting from this — time saved, cost reduced, something else?
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_deadline
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarDeadline
+      prompt: Is there a deadline or timeframe you're working toward? If not, just let me know.
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_revenue
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarRevenueImpact
+      prompt: Does this have any cost or revenue impact you're aware of?
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_scope
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarScopeBoundaries
+      prompt: What's clearly in scope for this request, and what's explicitly out of scope? A rough boundary is fine — it just helps IT size the work later.
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: Question
+      id: question_usecases
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.VarUseCases
+      prompt: Can you describe one or two specific actions or scenarios this needs to support? For example, "a manager can approve a request" or "a customer sees their order status."
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: BeginDialog
+      id: fOntQv
+      dialog: nod_NITROIntakeAgent.topic.Untitled_uOl
+
+inputType: {}
+outputType: {}
