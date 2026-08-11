@@ -1,0 +1,2772 @@
+<title>NITRO Design System — contact sheet</title>
+<style>
+:root{
+  --ground:#fbfcfd; --frame:#ffffff; --sunk:#f2f4f8;
+  --line:#dfe3e9; --line-soft:#eceff4;
+  --ink:#111419; --muted:#5c6472; --faint:#8b94a3;
+  --accent:#1f4fd8;
+  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --mono:"Cascadia Code","SF Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0e1116; --frame:#171b21; --sunk:#1e232b;
+    --line:#272d36; --line-soft:#1f242c;
+    --ink:#e9edf3; --muted:#98a1b2; --faint:#6d7686;
+    --accent:#7ba0f7;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0e1116; --frame:#171b21; --sunk:#1e232b;
+  --line:#272d36; --line-soft:#1f242c;
+  --ink:#e9edf3; --muted:#98a1b2; --faint:#6d7686;
+  --accent:#7ba0f7;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1180px;margin:0 auto;padding:52px 32px 80px}
+
+header{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:8px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1{font-size:clamp(30px,4.4vw,42px);font-weight:640;letter-spacing:-.028em;
+  line-height:1.08;margin:0 0 12px;text-wrap:balance;max-width:20ch}
+.lede{font-size:16px;color:var(--muted);margin:0;max-width:64ch}
+.meta{display:flex;flex-wrap:wrap;gap:0;margin-top:26px;
+  border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--frame)}
+.meta div{flex:1 1 132px;padding:13px 17px;border-right:1px solid var(--line)}
+.meta div:last-child{border-right:none}
+.meta dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);font-weight:650;margin:0 0 3px}
+.meta dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.meta dd small{font-weight:400;color:var(--muted);font-size:13px}
+
+.grp{margin-top:46px}
+.ghead{display:flex;align-items:center;gap:11px;margin:0 0 18px;
+  font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink)}
+.ghead::after{content:"";flex:1;height:1px;background:var(--line)}
+.ghead i{order:3;font-style:normal;font-family:var(--mono);font-size:11px;
+  color:var(--faint);letter-spacing:.04em}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(452px,1fr));gap:20px}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{margin:0;background:var(--frame);border:1px solid var(--line);
+  border-radius:9px;overflow:hidden;display:flex;flex-direction:column}
+.chrome{padding:13px 16px;border-bottom:1px solid var(--line-soft);background:var(--frame)}
+.cn{font-size:14.5px;font-weight:650;letter-spacing:-.008em}
+.cs{font-size:12.5px;color:var(--muted);margin-top:1px}
+.cp{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:7px}
+.stage{background:var(--sunk);overflow:hidden;position:relative;
+  border-top:1px solid var(--line-soft)}
+.mount{transform-origin:0 0;width:940px}
+
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:13.5px;color:var(--muted)}
+footer h3{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink);margin:0 0 10px}
+footer ol{margin:0;padding-left:19px}
+footer li{margin-bottom:6px}
+footer code{font-family:var(--mono);font-size:12px;background:var(--sunk);
+  padding:1.5px 5px;border-radius:4px}
+</style>
+<div class="page">
+<header>
+  <p class="eyebrow">NOD IT Request Operations</p>
+  <h1>NITRO Design System</h1>
+  <p class="lede">Every card in the Claude Design bundle, rendered at true size.
+  The status strings, governance paths, and role names below are normative — they come from
+  the Solution Design Document and the Power Apps source, not from this page.</p>
+  <dl class="meta">
+    <div><dt>Components</dt><dd>10</dd></div>
+    <div><dt>Groups</dt><dd>5</dd></div>
+    <div><dt>Statuses</dt><dd>6 <small>lifecycle</small></dd></div>
+    <div><dt>Paths</dt><dd>3 <small>governance</small></dd></div>
+    <div><dt>Roles</dt><dd>5</dd></div>
+  </dl>
+</header>
+<section class="grp">
+<h2 class="ghead"><span>Foundations</span><i>2</i></h2>
+<div class="tiles"><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Color</div>
+  <div class="cs">Neutrals, status, governance, roles</div>
+  <div class="cp">foundations/color.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="0"></div></div>
+</figure><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Type</div>
+  <div class="cs">7 steps + families</div>
+  <div class="cp">foundations/type.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="1"></div></div>
+</figure></div>
+</section><section class="grp">
+<h2 class="ghead"><span>Status</span><i>2</i></h2>
+<div class="tiles"><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Status badge</div>
+  <div class="cs">6 states, 3 sizes, pill + square</div>
+  <div class="cp">status/status-badge.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="2"></div></div>
+</figure><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Status flow</div>
+  <div class="cs">Progression, terminal states, actors</div>
+  <div class="cp">status/status-flow.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="3"></div></div>
+</figure></div>
+</section><section class="grp">
+<h2 class="ghead"><span>Governance</span><i>2</i></h2>
+<div class="tiles"><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Governance path chip</div>
+  <div class="cs">3 paths, card + inline chip</div>
+  <div class="cp">governance/path-chip.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="4"></div></div>
+</figure><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Classification gate</div>
+  <div class="cs">5 questions → 1 of 3 paths</div>
+  <div class="cp">governance/gate.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="5"></div></div>
+</figure></div>
+</section><section class="grp">
+<h2 class="ghead"><span>Roles</span><i>2</i></h2>
+<div class="tiles"><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Role badge</div>
+  <div class="cs">5 roles, table + inline</div>
+  <div class="cp">roles/role-badge.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="6"></div></div>
+</figure><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Access matrix</div>
+  <div class="cs">7 screens × 5 roles</div>
+  <div class="cp">roles/access-matrix.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="7"></div></div>
+</figure></div>
+</section><section class="grp">
+<h2 class="ghead"><span>Patterns</span><i>2</i></h2>
+<div class="tiles"><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Readiness checklist</div>
+  <div class="cs">7 checks, 3 result states</div>
+  <div class="cp">patterns/readiness-checklist.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="8"></div></div>
+</figure><figure class="tile">
+<figcaption class="chrome">
+  <div class="cn">Audit row</div>
+  <div class="cs">Append-only trail with correlation</div>
+  <div class="cp">patterns/audit-row.html</div>
+</figcaption>
+<div class="stage"><div class="mount" data-i="9"></div></div>
+</figure></div>
+</section>
+<footer>
+  <h3>Getting this into Claude Design</h3>
+  <ol>
+    <li>Run <code>python3 design/build.py</code> to regenerate <code>design/dist/</code>.</li>
+    <li>Upload the contents of <code>design/dist/</code> to a design-system project.
+        Each file's first line carries its <code>@dsCard</code> marker, so the pane
+        builds its own card index — no manual registration.</li>
+    <li>Edit values in <code>design/build.py</code>, never in the generated files.</li>
+  </ol>
+</footer>
+</div>
+<script type="text/html" id="src0"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.s .chip{height:56px;border-radius:var(--nitro-radius);border:1px solid var(--nitro-border-strong);
+         display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.s .nm{font-size:12px;font-weight:650;margin-top:7px}
+.s .mono{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neutral{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.n .box{height:44px;border-radius:var(--nitro-radius);border:1px solid var(--nitro-border-strong)}
+.n .nm{font-size:11px;margin-top:6px;color:var(--nitro-text-muted)}
+
+</style>
+<div class="wrap">
+<h1>Color</h1>
+<p class="sub">Semantic pairs — background, foreground, border — never raw hex at the call site.</p>
+<h2>Neutrals &amp; brand</h2><div class='neutral'><div class="n"><div class="box" style="background:var(--nitro-bg)"></div><div class="nm mono">bg</div></div><div class="n"><div class="box" style="background:var(--nitro-surface)"></div><div class="nm mono">surface</div></div><div class="n"><div class="box" style="background:var(--nitro-surface-sunk)"></div><div class="nm mono">surface-sunk</div></div><div class="n"><div class="box" style="background:var(--nitro-border)"></div><div class="nm mono">border</div></div><div class="n"><div class="box" style="background:var(--nitro-border-strong)"></div><div class="nm mono">border-strong</div></div><div class="n"><div class="box" style="background:var(--nitro-brand)"></div><div class="nm mono">brand</div></div></div><h2>Status</h2><div class='sw'><div class="s">
+<div class="chip" style="background:var(--status-draft-bg);color:var(--status-draft-fg);border-color:var(--status-draft-bd)">Aa</div>
+<div class="nm">Draft</div>
+<div class="mono faint">--status-draft-*</div></div><div class="s">
+<div class="chip" style="background:var(--status-submitted-bg);color:var(--status-submitted-fg);border-color:var(--status-submitted-bd)">Aa</div>
+<div class="nm">Submitted</div>
+<div class="mono faint">--status-submitted-*</div></div><div class="s">
+<div class="chip" style="background:var(--status-pmo-bg);color:var(--status-pmo-fg);border-color:var(--status-pmo-bd)">Aa</div>
+<div class="nm">PMO Review</div>
+<div class="mono faint">--status-pmo-*</div></div><div class="s">
+<div class="chip" style="background:var(--status-it-bg);color:var(--status-it-fg);border-color:var(--status-it-bd)">Aa</div>
+<div class="nm">Submitted to IT</div>
+<div class="mono faint">--status-it-*</div></div><div class="s">
+<div class="chip" style="background:var(--status-approved-bg);color:var(--status-approved-fg);border-color:var(--status-approved-bd)">Aa</div>
+<div class="nm">Approved</div>
+<div class="mono faint">--status-approved-*</div></div><div class="s">
+<div class="chip" style="background:var(--status-rejected-bg);color:var(--status-rejected-fg);border-color:var(--status-rejected-bd)">Aa</div>
+<div class="nm">Rejected</div>
+<div class="mono faint">--status-rejected-*</div></div></div><h2>Governance</h2><div class='sw'><div class="s">
+<div class="chip" style="background:var(--gov-justdoit-bg);color:var(--gov-justdoit-fg);border-color:var(--gov-justdoit-bd)">Aa</div>
+<div class="nm">Just Do It</div>
+<div class="mono faint">--gov-justdoit-*</div></div><div class="s">
+<div class="chip" style="background:var(--gov-triage-bg);color:var(--gov-triage-fg);border-color:var(--gov-triage-bd)">Aa</div>
+<div class="nm">PMO Triage</div>
+<div class="mono faint">--gov-triage-*</div></div><div class="s">
+<div class="chip" style="background:var(--gov-steering-bg);color:var(--gov-steering-fg);border-color:var(--gov-steering-bd)">Aa</div>
+<div class="nm">Steering Committee</div>
+<div class="mono faint">--gov-steering-*</div></div></div><h2>Roles</h2><div class='sw'><div class="s">
+<div class="chip" style="background:var(--role-admin-bg);color:var(--role-admin-fg);">Aa</div>
+<div class="nm">Administrator</div>
+<div class="mono faint">--role-admin-*</div></div><div class="s">
+<div class="chip" style="background:var(--role-pmo-bg);color:var(--role-pmo-fg);">Aa</div>
+<div class="nm">PMO Manager</div>
+<div class="mono faint">--role-pmo-*</div></div><div class="s">
+<div class="chip" style="background:var(--role-approver-bg);color:var(--role-approver-fg);">Aa</div>
+<div class="nm">Approver</div>
+<div class="mono faint">--role-approver-*</div></div><div class="s">
+<div class="chip" style="background:var(--role-itest-bg);color:var(--role-itest-fg);">Aa</div>
+<div class="nm">IT Estimate Mgr</div>
+<div class="mono faint">--role-itest-*</div></div><div class="s">
+<div class="chip" style="background:var(--role-contrib-bg);color:var(--role-contrib-fg);">Aa</div>
+<div class="nm">Contributor</div>
+<div class="mono faint">--role-contrib-*</div></div></div><p class="muted" style="margin-top:20px">Every pair is defined for light and dark.
+Dark values are redefined under both <code>prefers-color-scheme</code> and
+<code>[data-theme="dark"]</code>, so an explicit toggle wins in either direction.</p>
+<p class="src">design/tokens.css</p>
+</div>
+</script>
+<script type="text/html" id="src1"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+
+.spec{display:flex;align-items:baseline;gap:16px;padding:13px 0;
+      border-bottom:1px solid var(--nitro-border)}
+.spec:last-child{border-bottom:none}
+.spec .lbl{width:112px;flex:none;font-size:11px;color:var(--nitro-text-faint);
+           font-family:var(--nitro-mono)}
+.t-h1{font-size:24px;font-weight:650;letter-spacing:-.015em}
+.t-h2{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.t-h3{font-size:15px;font-weight:650}
+.t-body{font-size:14px}
+.t-small{font-size:13px;color:var(--nitro-text-muted)}
+.t-cap{font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+       color:var(--nitro-text-faint);font-weight:650}
+.t-mono{font-family:var(--nitro-mono);font-size:12px}
+
+</style>
+<div class="wrap">
+<h1>Type</h1>
+<p class="sub">One scale, seven steps.</p>
+<h2>Scale</h2><div class="spec"><div class="lbl">h1 / 24</div><div class="t-h1">Submit a new NITRO request</div></div><div class="spec"><div class="lbl">h2 / 18</div><div class="t-h2">Business need and requirements</div></div><div class="spec"><div class="lbl">h3 / 15</div><div class="t-h3">Estimate readiness</div></div><div class="spec"><div class="lbl">body / 14</div><div class="t-body">Tell me about what you need — which systems might be involved, who's sponsoring it, and any deadlines.</div></div><div class="spec"><div class="lbl">small / 13</div><div class="t-small">This review is advisory only.</div></div><div class="spec"><div class="lbl">caption / 11</div><div class="t-cap">Current status</div></div><div class="spec"><div class="lbl">mono / 12</div><div class="t-mono">nod_pr_status_choice.'PMO Review'</div></div>
+<h2>Family</h2>
+<div class="card"><div class="mono">--nitro-font: "Segoe UI", -apple-system, system-ui, sans-serif</div>
+<div class="mono" style="margin-top:5px">--nitro-mono: "Cascadia Code", ui-monospace, Menlo, monospace</div>
+<p class="muted" style="margin:10px 0 0">Segoe UI first — NITRO runs inside Microsoft 365 and
+should not look like a visitor. Mono is reserved for stored values, correlation IDs, and
+Dataverse column names, where the exact string matters.</p></div>
+
+<p class="src">design/tokens.css</p>
+</div>
+</script>
+<script type="text/html" id="src2"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.s-draft{background:var(--status-draft-bg);color:var(--status-draft-fg);border-color:var(--status-draft-bd)}
+.s-submitted{background:var(--status-submitted-bg);color:var(--status-submitted-fg);border-color:var(--status-submitted-bd)}
+.s-pmo{background:var(--status-pmo-bg);color:var(--status-pmo-fg);border-color:var(--status-pmo-bd)}
+.s-it{background:var(--status-it-bg);color:var(--status-it-fg);border-color:var(--status-it-bd)}
+.s-approved{background:var(--status-approved-bg);color:var(--status-approved-fg);border-color:var(--status-approved-bd)}
+.s-rejected{background:var(--status-rejected-bg);color:var(--status-rejected-fg);border-color:var(--status-rejected-bd)}
+</style>
+<div class="wrap">
+<h1>Status badge</h1>
+<p class="sub">Six lifecycle states, visible to the requestor at every moment.</p>
+
+<h2>Lifecycle states</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:170px">Badge</th><th style="width:150px">Stored value</th><th>Meaning</th></tr></thead>
+<tbody><tr><td><span class="badge s-draft"><span class="dot"></span>Draft</span></td><td class="mono">Draft</td><td class="muted">Requestor is still filling in the intake wizard.</td></tr><tr><td><span class="badge s-submitted"><span class="dot"></span>Submitted</span></td><td class="mono">Submitted</td><td class="muted">Handed to the PMO. Set on submit — not 'Under PMO Review'.</td></tr><tr><td><span class="badge s-pmo"><span class="dot"></span>PMO Review</span></td><td class="mono">PMO Review</td><td class="muted">PMO Manager is triaging, classifying, and routing.</td></tr><tr><td><span class="badge s-it"><span class="dot"></span>Submitted to IT</span></td><td class="mono">Submitted to IT</td><td class="muted">Routed to IT Estimate Mgr for effort assessment.</td></tr><tr><td><span class="badge s-approved"><span class="dot"></span>Approved</span></td><td class="mono">Approved</td><td class="muted">Approver accepted. Terminal.</td></tr><tr><td><span class="badge s-rejected"><span class="dot"></span>Rejected</span></td><td class="mono">Rejected</td><td class="muted">Approver declined, with reason. Terminal.</td></tr></tbody></table></div>
+
+<h2>Sizes</h2>
+<div class="row"><span class="badge sm s-pmo"><span class="dot"></span>PMO Review</span><span class="badge  s-pmo"><span class="dot"></span>PMO Review</span><span class="badge lg s-pmo"><span class="dot"></span>PMO Review</span></div>
+
+<h2>Square variant — for table cells and dense queues</h2>
+<div class="row"><span class="badge sq s-draft">Draft</span><span class="badge sq s-submitted">Submitted</span><span class="badge sq s-pmo">PMO Review</span><span class="badge sq s-it">Submitted to IT</span><span class="badge sq s-approved">Approved</span><span class="badge sq s-rejected">Rejected</span></div>
+
+<div class="card" style="margin-top:22px">
+<strong>The stored value column is normative.</strong>
+<p class="muted" style="margin:6px 0 0">The Copilot Studio agent currently writes
+<code>"Under PMO Review"</code> at <code>Submit Intake Request:19</code>, which is not
+one of these six. The Power Apps side uses the Dataverse choice
+<code>nod_pr_status_choice.'PMO Review'</code>. See review finding S-H2.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.4 · nod_pr_status_choice</p>
+</div>
+</script>
+<script type="text/html" id="src3"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.s-draft{background:var(--status-draft-bg);color:var(--status-draft-fg);border-color:var(--status-draft-bd)}
+.s-submitted{background:var(--status-submitted-bg);color:var(--status-submitted-fg);border-color:var(--status-submitted-bd)}
+.s-pmo{background:var(--status-pmo-bg);color:var(--status-pmo-fg);border-color:var(--status-pmo-bd)}
+.s-it{background:var(--status-it-bg);color:var(--status-it-fg);border-color:var(--status-it-bd)}
+.s-approved{background:var(--status-approved-bg);color:var(--status-approved-fg);border-color:var(--status-approved-bd)}
+.s-rejected{background:var(--status-rejected-bg);color:var(--status-rejected-fg);border-color:var(--status-rejected-bd)}
+.arrow{color:var(--nitro-text-faint);font-size:15px;margin:0 2px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.term{display:flex;gap:9px;margin-top:14px;padding-left:2px}
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:8px}
+.actor{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+       border-radius:var(--nitro-radius);padding:13px 15px}
+.actor .n{font-size:11px;font-weight:700;color:var(--nitro-text-faint);letter-spacing:.06em}
+.actor .who{font-weight:650;margin:3px 0 5px}
+
+</style>
+<div class="wrap">
+<h1>Status flow</h1>
+<p class="sub">The lifecycle of a request, start to decision.</p>
+
+<h2>Progression</h2>
+<div class="flow"><span class="badge lg s-draft"><span class="dot"></span>Draft</span><span class="arrow">→</span><span class="badge lg s-submitted"><span class="dot"></span>Submitted</span><span class="arrow">→</span><span class="badge lg s-pmo"><span class="dot"></span>PMO Review</span><span class="arrow">→</span><span class="badge lg s-it"><span class="dot"></span>Submitted to IT</span></div>
+<div class="term">
+  <span class="badge lg s-approved"><span class="dot"></span>Approved</span>
+  <span class="badge lg s-rejected"><span class="dot"></span>Rejected</span>
+  <span class="faint" style="align-self:center">terminal</span>
+</div>
+
+<h2>Actors</h2>
+<div class="actors">
+  <div class="actor"><div class="n">1</div><div class="who">Requestor</div>
+    <div class="faint">Answers the gate, completes intake, submits.</div></div>
+  <div class="actor"><div class="n">2</div><div class="who">PMO Manager</div>
+    <div class="faint">Confirms or overrides classification; routes, returns, or escalates.</div></div>
+  <div class="actor"><div class="n">3 · if needed</div><div class="who">IT Estimate Mgr</div>
+    <div class="faint">Records hours, systems, effort; submits estimate back.</div></div>
+  <div class="actor"><div class="n">4</div><div class="who">Approver</div>
+    <div class="faint">Reviews request and estimate; approves or rejects with reason.</div></div>
+</div>
+
+<div class="card" style="margin-top:22px">
+<strong>Submission enters at <em>Submitted</em>, not <em>PMO Review</em>.</strong>
+<p class="muted" style="margin:6px 0 0">PMO Review is reached only after the PMO Manager
+picks the request up in triage. The agent currently skips this stage.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.4</p>
+</div>
+</script>
+<script type="text/html" id="src4"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.g-justdoit{background:var(--gov-justdoit-bg);color:var(--gov-justdoit-fg);border-color:var(--gov-justdoit-bd)}
+.g-triage{background:var(--gov-triage-bg);color:var(--gov-triage-fg);border-color:var(--gov-triage-bd)}
+.g-steering{background:var(--gov-steering-bg);color:var(--gov-steering-fg);border-color:var(--gov-steering-bd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:14px}
+.gcard{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+       border-radius:var(--nitro-radius);padding:16px 17px}
+.tier{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+      color:var(--nitro-text-faint);margin-bottom:9px}
+.path{font-size:12px;color:var(--nitro-text-muted);padding-top:9px;
+      border-top:1px solid var(--nitro-border)}
+.path .faint{font-weight:700;letter-spacing:.06em;margin-right:6px}
+
+</style>
+<div class="wrap">
+<h1>Governance path</h1>
+<p class="sub">Every request is routed to the right level of governance.</p>
+
+<h2>The three paths</h2>
+<div class="grid"><div class="gcard">
+<div class="tier">Minimal governance</div>
+<span class="badge lg g-justdoit"><span class="dot"></span>Just Do It</span>
+<p class="muted" style="margin:11px 0 9px">Low complexity, short duration, well-understood solution.</p>
+<div class="path"><span class="faint">PATH</span> Direct to approval — no IT estimate required.</div>
+</div><div class="gcard">
+<div class="tier">PMO review</div>
+<span class="badge lg g-triage"><span class="dot"></span>PMO Triage</span>
+<p class="muted" style="margin:11px 0 9px">Moderate complexity or cross-team involvement.</p>
+<div class="path"><span class="faint">PATH</span> Triage → estimate → approve.</div>
+</div><div class="gcard">
+<div class="tier">Executive governance</div>
+<span class="badge lg g-steering"><span class="dot"></span>Steering Committee</span>
+<p class="muted" style="margin:11px 0 9px">High complexity, long duration, or cross-departmental resources.</p>
+<div class="path"><span class="faint">PATH</span> Full governance review.</div>
+</div></div>
+
+<h2>Inline chip</h2>
+<div class="row">
+<span class="badge g-justdoit"><span class="dot"></span>Just Do It</span><span class="badge g-triage"><span class="dot"></span>PMO Triage</span><span class="badge g-steering"><span class="dot"></span>Steering Committee</span>
+</div>
+
+<div class="card" style="margin-top:22px">
+<strong>These three strings are the whole vocabulary.</strong>
+<p class="muted" style="margin:6px 0 0">The Power Apps source uses them 24 times.
+The Copilot Studio agent never produces one — it has no classification step at all
+(review finding C-H1), so nothing the agent submits can be routed by governance path.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.3 · screens/</p>
+</div>
+</script>
+<script type="text/html" id="src5"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.g-justdoit{background:var(--gov-justdoit-bg);color:var(--gov-justdoit-fg);border-color:var(--gov-justdoit-bd)}
+.g-triage{background:var(--gov-triage-bg);color:var(--gov-triage-fg);border-color:var(--gov-triage-bd)}
+.g-steering{background:var(--gov-steering-bg);color:var(--gov-steering-fg);border-color:var(--gov-steering-bd)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:11px}
+.q{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+   border-radius:var(--nitro-radius);padding:14px 15px;font-size:13px}
+.qn{font-size:11px;font-weight:700;color:var(--nitro-brand);letter-spacing:.06em;margin-bottom:6px}
+.meter{display:flex;align-items:center;gap:9px;margin:16px 0 0}
+.bar{flex:1;height:5px;border-radius:3px;background:var(--nitro-surface-sunk);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--nitro-brand);border-radius:3px}
+
+</style>
+<div class="wrap">
+<h1>Classification gate</h1>
+<p class="sub">A brief five-question gate assesses scope, complexity, and revenue impact.</p>
+
+<h2>Five questions · about 60 seconds</h2>
+<div class="qs"><div class="q"><div class="qn">Q1</div><div>Work needed from anyone outside your team?</div></div><div class="q"><div class="qn">Q2</div><div>Need a shared resource from another department?</div></div><div class="q"><div class="qn">Q3</div><div>How well is the solution understood today?</div></div><div class="q"><div class="qn">Q4</div><div>What is the estimated duration?</div></div><div class="q"><div class="qn">Q5</div><div>Intended to generate or protect revenue?</div></div></div>
+<div class="meter"><span class="faint">Gate</span><div class="bar"><i></i></div>
+<span class="faint">~60s</span></div>
+
+<h2>Produces exactly one outcome</h2>
+<div class="row">
+<span class="badge lg g-justdoit"><span class="dot"></span>Just Do It</span><span class="badge lg g-triage"><span class="dot"></span>PMO Triage</span><span class="badge lg g-steering"><span class="dot"></span>Steering Committee</span>
+</div>
+<p class="muted" style="margin-top:11px">The classification is derived automatically from the
+request details and shown to the requestor before they proceed. The PMO can adjust it during
+triage — and every change is recorded in the audit log with a documented reason.</p>
+
+<div class="card" style="margin-top:22px">
+<strong>Not implemented in the agent.</strong>
+<p class="muted" style="margin:6px 0 0">The Classify topic asks eight free-text questions that
+are not these five, and derives no outcome. The threshold table mapping answers → path is
+not published in the design document and needs PMO sign-off before it can be built.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.3</p>
+</div>
+</script>
+<script type="text/html" id="src6"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.r-admin{background:var(--role-admin-bg);color:var(--role-admin-fg)}
+.r-pmo{background:var(--role-pmo-bg);color:var(--role-pmo-fg)}
+.r-approver{background:var(--role-approver-bg);color:var(--role-approver-fg)}
+.r-itest{background:var(--role-itest-bg);color:var(--role-itest-fg)}
+.r-contrib{background:var(--role-contrib-bg);color:var(--role-contrib-fg)}
+</style>
+<div class="wrap">
+<h1>Role badge</h1>
+<p class="sub">Access is governed by a single user registry and enforced at login.</p>
+
+<h2>Five roles, one source of truth</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:190px">Badge</th><th>Responsibility</th></tr></thead>
+<tbody><tr><td><span class="badge r-admin">Administrator</span></td><td class="muted">Full access to all screens and records; manages questions and assigns roles.</td></tr><tr><td><span class="badge r-pmo">PMO Manager</span></td><td class="muted">Operates the triage queue — classifies, routes, monitors the pipeline.</td></tr><tr><td><span class="badge r-approver">Approver</span></td><td class="muted">Reviews routed requests and approves or rejects from the review screen.</td></tr><tr><td><span class="badge r-itest">IT Estimate Mgr</span></td><td class="muted">Reviews assigned requests and submits effort estimates back to the PMO.</td></tr><tr><td><span class="badge r-contrib">Contributor</span></td><td class="muted">Default role — submits requests and tracks their own submissions.</td></tr></tbody></table></div>
+
+<h2>Inline</h2>
+<div class="row"><span class="badge sm r-admin">Administrator</span><span class="badge sm r-pmo">PMO Manager</span><span class="badge sm r-approver">Approver</span><span class="badge sm r-itest">IT Estimate Mgr</span><span class="badge sm r-contrib">Contributor</span></div>
+
+<div class="card" style="margin-top:22px">
+<strong>Contributor is the default.</strong>
+<p class="muted" style="margin:6px 0 0">Standard users self-enroll as Contributors
+automatically; elevated roles are granted intentionally by an administrator. Access is
+governed by a single user registry in Dataverse and enforced at login.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.6 · nod_applicationuserses</p>
+</div>
+</script>
+<script type="text/html" id="src7"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+
+</style>
+<div class="wrap">
+<h1>Access matrix</h1>
+<p class="sub">Which role sees which screen.</p>
+
+<h2>Screen access by role</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:172px">Screen</th><th class="center">Administrator</th><th class="center">PMO Manager</th><th class="center">Approver</th><th class="center">IT Estimate Mgr</th><th class="center">Contributor</th></tr></thead>
+<tbody><tr><td><strong>Home</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td></tr><tr><td><strong>Intake Wizard</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td></tr><tr><td><strong>My Requests</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td></tr><tr><td><strong>Request Review</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td></tr><tr><td><strong>PMO Queue</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td></tr><tr><td><strong>IT Estimate</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=no>—</span></td></tr><tr><td><strong>Admin — Questions</strong></td><td class="center"><span class=yes>✓</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td><td class="center"><span class=no>—</span></td></tr></tbody></table></div>
+<p class="faint" style="margin-top:12px">Enforced at the application layer · screens a user
+cannot access are hidden from view.</p>
+
+<div class="card" style="margin-top:20px">
+<strong>The agent duplicates this check rather than reusing it.</strong>
+<p class="muted" style="margin:6px 0 0">Two Copilot Studio topics each carry their own
+320-line copy of the PMO verification query — 640 of those two files' 932 lines
+(review finding CC-4). Any change to this matrix has to be made in three places.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.6</p>
+</div>
+</script>
+<script type="text/html" id="src8"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+
+.chk{font-size:12px;font-weight:650;white-space:nowrap}
+.c-present{color:var(--check-present-fg)}
+.c-missing{color:var(--check-missing-fg)}
+.c-unknown{color:var(--check-unknown-fg)}
+.advisory{background:var(--nitro-surface-sunk);border-left:3px solid var(--nitro-brand);
+          border-radius:0 var(--nitro-radius) var(--nitro-radius) 0;padding:11px 15px;
+          font-size:13px;margin-bottom:18px}
+
+</style>
+<div class="wrap">
+<h1>Readiness checklist</h1>
+<p class="sub">The PMO governance review, rendered.</p>
+
+<div class="advisory"><strong>Advisory only.</strong> This review identifies what is present
+and what is missing. It does not approve, reject, or reroute the request.</div>
+
+<h2>Seven checks</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:26px">#</th><th style="width:212px">Check</th>
+<th style="width:106px">Result</th><th>Evidence</th></tr></thead>
+<tbody><tr><td class="faint">1</td><td><strong>Problem and outcome stated</strong></td><td><span class="chk c-present">Present</span></td><td class="muted">The description states the problem and desired outcome in 184 characters of detail.</td></tr><tr><td class="faint">2</td><td><strong>One coherent body of work</strong></td><td><span class="chk c-present">Present</span></td><td class="muted">Covers a single reporting change scoped to the EDI order feed.</td></tr><tr><td class="faint">3</td><td><strong>Scope boundaries documented</strong></td><td><span class="chk c-missing">Missing</span></td><td class="muted">No in-scope / out-of-scope boundary was captured at intake.</td></tr><tr><td class="faint">4</td><td><strong>Named use cases</strong></td><td><span class="chk c-present">Present</span></td><td class="muted">Two scenarios named: buyer views order status; manager approves exception.</td></tr><tr><td class="faint">5</td><td><strong>Known systems and dependencies</strong></td><td><span class="chk c-unknown">Cannot assess</span></td><td class="muted">Systems data is not returned by the current lookup flow.</td></tr><tr><td class="faint">6</td><td><strong>Constraints and assumptions</strong></td><td><span class="chk c-unknown">Cannot assess</span></td><td class="muted">A deadline is on file, but constraints are not a distinct field.</td></tr><tr><td class="faint">7</td><td><strong>Named business owner</strong></td><td><span class="chk c-present">Present</span></td><td class="muted">Sponsor recorded as Theron Neese.</td></tr></tbody></table></div>
+
+<h2>Result vocabulary</h2>
+<div class="row">
+<span class="chk c-present">Present</span><span class="faint">·</span>
+<span class="chk c-missing">Missing</span><span class="faint">·</span>
+<span class="chk c-unknown">Cannot assess</span>
+</div>
+<p class="muted" style="margin-top:9px"><em>Cannot assess</em> means the data was not returned
+by the lookup — not that the request failed the check. Keeping it distinct from
+<em>Missing</em> is the point: one is a gap in the request, the other a gap in the tooling.</p>
+
+<div class="card" style="margin-top:20px">
+<strong>The sample above shows intended behaviour.</strong>
+<p class="muted" style="margin:6px 0 0">In the current implementation five of the seven checks
+are hardcoded to <em>Cannot assess</em> — the lookup flow omits scope, use cases, systems and
+sponsor, all of which intake already captured (review finding R-M2). Only check 1 is a real
+threshold test; check 2 is model-parsed and unguarded.</p>
+</div>
+
+<p class="src">Topics/Review Intake for PMO Governance Compliance</p>
+</div>
+</script>
+<script type="text/html" id="src9"><style>
+/* ============================================================
+   NITRO Design Tokens
+   Canonical source for status, governance, and role values.
+
+   Derived from:
+     docs/NITRO — Executive Briefing.pdf  (status model p.4,
+       governance classification p.3, roles & access p.6)
+     screens/  (nod_pr_status_choice, "Just Do It" / "PMO Triage"
+       / "Steering Committee" literals)
+
+   The string values in this file are normative. The Copilot Studio
+   agent currently writes "Under PMO Review", which is not one of
+   them — see docs/reviews/copilot-studio-yaml-review-2026-08-11.md
+   finding S-H2.
+   ============================================================ */
+
+:host{
+  /* --- surface & text ------------------------------------- */
+  --nitro-bg:            #ffffff;
+  --nitro-surface:       #f7f8fa;
+  --nitro-surface-sunk:  #eff1f5;
+  --nitro-border:        #e2e5ea;
+  --nitro-border-strong: #cfd4dd;
+  --nitro-text:          #14161a;
+  --nitro-text-muted:    #5b6270;
+  --nitro-text-faint:    #878d9b;
+
+  /* --- brand ---------------------------------------------- */
+  --nitro-brand:         #1f4fd8;
+  --nitro-brand-hover:   #1a43b8;
+
+  /* --- lifecycle status (NITRO p.4) ------------------------
+     Draft → Submitted → PMO Review → Submitted to IT
+           → Approved / Rejected                              */
+  --status-draft-bg:     #eceef2;
+  --status-draft-fg:     #474e5e;
+  --status-draft-bd:     #d5d9e0;
+
+  --status-submitted-bg: #e3edfd;
+  --status-submitted-fg: #17458c;
+  --status-submitted-bd: #c2d8f7;
+
+  --status-pmo-bg:       #fdf0dc;
+  --status-pmo-fg:       #7d4a00;
+  --status-pmo-bd:       #f5dcae;
+
+  --status-it-bg:        #dcf1f4;
+  --status-it-fg:        #0e5762;
+  --status-it-bd:        #b0dee4;
+
+  --status-approved-bg:  #ddf2e3;
+  --status-approved-fg:  #17612e;
+  --status-approved-bd:  #b1e0bf;
+
+  --status-rejected-bg:  #fce6e6;
+  --status-rejected-fg:  #98211f;
+  --status-rejected-bd:  #f4c4c4;
+
+  /* --- governance classification (NITRO p.3) --------------- */
+  --gov-justdoit-bg:     #ddf2e3;
+  --gov-justdoit-fg:     #17612e;
+  --gov-justdoit-bd:     #b1e0bf;
+
+  --gov-triage-bg:       #fdf0dc;
+  --gov-triage-fg:       #7d4a00;
+  --gov-triage-bd:       #f5dcae;
+
+  --gov-steering-bg:     #ebe6fa;
+  --gov-steering-fg:     #4c34a0;
+  --gov-steering-bd:     #d2c6f2;
+
+  /* --- roles (NITRO p.6) ----------------------------------- */
+  --role-admin-bg:       #ebe6fa;
+  --role-admin-fg:       #4c34a0;
+  --role-pmo-bg:         #fdf0dc;
+  --role-pmo-fg:         #7d4a00;
+  --role-approver-bg:    #ddf2e3;
+  --role-approver-fg:    #17612e;
+  --role-itest-bg:       #dcf1f4;
+  --role-itest-fg:       #0e5762;
+  --role-contrib-bg:     #eceef2;
+  --role-contrib-fg:     #474e5e;
+
+  /* --- assessment labels (governance review checks) -------- */
+  --check-present-fg:    #17612e;
+  --check-missing-fg:    #98211f;
+  --check-unknown-fg:    #5b6270;
+
+  /* --- type ------------------------------------------------ */
+  --nitro-font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --nitro-mono: "Cascadia Code", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --nitro-radius:     6px;
+  --nitro-radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme="light"])) {
+    --nitro-bg:            #14161a;
+    --nitro-surface:       #1b1e24;
+    --nitro-surface-sunk:  #22262e;
+    --nitro-border:        #2c313a;
+    --nitro-border-strong: #3a404b;
+    --nitro-text:          #eef0f4;
+    --nitro-text-muted:    #a2a9b8;
+    --nitro-text-faint:    #767d8c;
+
+    --nitro-brand:         #6f96f5;
+    --nitro-brand-hover:   #8aabf8;
+
+    --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+    --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+    --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+    --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+    --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+    --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+    --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+    --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+    --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+    --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+    --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+    --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+    --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+    --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+    --check-present-fg:    #86d3a0;
+    --check-missing-fg:    #f0a3a1;
+    --check-unknown-fg:    #a2a9b8;
+  }
+}
+
+:host-context(html[data-theme="dark"]) {
+  --nitro-bg:            #14161a;
+  --nitro-surface:       #1b1e24;
+  --nitro-surface-sunk:  #22262e;
+  --nitro-border:        #2c313a;
+  --nitro-border-strong: #3a404b;
+  --nitro-text:          #eef0f4;
+  --nitro-text-muted:    #a2a9b8;
+  --nitro-text-faint:    #767d8c;
+
+  --nitro-brand:         #6f96f5;
+  --nitro-brand-hover:   #8aabf8;
+
+  --status-draft-bg:     #262a32;  --status-draft-fg:     #b6bdcb;  --status-draft-bd:     #3a404b;
+  --status-submitted-bg: #16294a;  --status-submitted-fg: #9dc0f7;  --status-submitted-bd: #24406e;
+  --status-pmo-bg:       #3a2b10;  --status-pmo-fg:       #f0c576;  --status-pmo-bd:       #58421c;
+  --status-it-bg:        #10333a;  --status-it-fg:        #7fcdd9;  --status-it-bd:        #1d4d56;
+  --status-approved-bg:  #14331f;  --status-approved-fg:  #86d3a0;  --status-approved-bd:  #204d31;
+  --status-rejected-bg:  #3b1a1a;  --status-rejected-fg:  #f0a3a1;  --status-rejected-bd:  #5a2a29;
+
+  --gov-justdoit-bg:     #14331f;  --gov-justdoit-fg:     #86d3a0;  --gov-justdoit-bd:     #204d31;
+  --gov-triage-bg:       #3a2b10;  --gov-triage-fg:       #f0c576;  --gov-triage-bd:       #58421c;
+  --gov-steering-bg:     #251d47;  --gov-steering-fg:     #b7a4f2;  --gov-steering-bd:     #392c68;
+
+  --role-admin-bg:       #251d47;  --role-admin-fg:       #b7a4f2;
+  --role-pmo-bg:         #3a2b10;  --role-pmo-fg:         #f0c576;
+  --role-approver-bg:    #14331f;  --role-approver-fg:    #86d3a0;
+  --role-itest-bg:       #10333a;  --role-itest-fg:       #7fcdd9;
+  --role-contrib-bg:     #262a32;  --role-contrib-fg:     #b6bdcb;
+
+  --check-present-fg:    #86d3a0;
+  --check-missing-fg:    #f0a3a1;
+  --check-unknown-fg:    #a2a9b8;
+}
+
+
+*,*::before,*::after{box-sizing:border-box}
+:host{
+  margin:0;padding:28px;
+  background:var(--nitro-bg);color:var(--nitro-text);
+  font-family:var(--nitro-font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--nitro-text-muted);font-size:13px;margin:0 0 22px}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;
+   color:var(--nitro-text-faint);margin:28px 0 12px}
+.src{font-size:11px;color:var(--nitro-text-faint);margin-top:26px;
+     padding-top:12px;border-top:1px solid var(--nitro-border)}
+code,.mono{font-family:var(--nitro-mono);font-size:12px}
+.scroll{overflow-x:auto}
+
+/* badge — the base primitive */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:var(--nitro-radius-pill);
+  font-size:12px;font-weight:600;line-height:1.45;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge.sq{border-radius:var(--nitro-radius)}
+.badge.lg{font-size:14px;padding:6px 16px;gap:8px}
+.badge.lg .dot{width:7px;height:7px}
+.badge.sm{font-size:11px;padding:1px 7px;gap:5px}
+.badge.sm .dot{width:5px;height:5px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--nitro-border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+   color:var(--nitro-text-faint);font-weight:650}
+tbody tr:last-child td{border-bottom:none}
+.center{text-align:center}
+.yes{color:var(--check-present-fg);font-weight:700}
+.no{color:var(--nitro-text-faint)}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--nitro-surface);border:1px solid var(--nitro-border);
+      border-radius:var(--nitro-radius);padding:15px 17px}
+.muted{color:var(--nitro-text-muted);font-size:13px}
+.faint{color:var(--nitro-text-faint);font-size:12px}
+
+.s-draft{background:var(--status-draft-bg);color:var(--status-draft-fg);border-color:var(--status-draft-bd)}
+.s-submitted{background:var(--status-submitted-bg);color:var(--status-submitted-fg);border-color:var(--status-submitted-bd)}
+.s-pmo{background:var(--status-pmo-bg);color:var(--status-pmo-fg);border-color:var(--status-pmo-bd)}
+.s-it{background:var(--status-it-bg);color:var(--status-it-fg);border-color:var(--status-it-bd)}
+.s-approved{background:var(--status-approved-bg);color:var(--status-approved-fg);border-color:var(--status-approved-bd)}
+.s-rejected{background:var(--status-rejected-bg);color:var(--status-rejected-fg);border-color:var(--status-rejected-bd)}
+.append{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;
+        color:var(--check-present-fg);letter-spacing:.04em}
+.append::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+</style>
+<div class="wrap">
+<h1>Audit row</h1>
+<p class="sub">Every significant action, written append-only to Dataverse.</p>
+
+<div class="row" style="margin-bottom:14px">
+<span class="append">APPEND-ONLY</span>
+<span class="faint">Rows are never updated or deleted.</span>
+</div>
+
+<h2>Audit trail</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:76px">Time</th><th style="width:186px">Event</th>
+<th style="width:140px">Status</th><th style="width:94px">Correlation</th><th>Reason</th></tr></thead>
+<tbody><tr><td class="mono">09:14:02</td><td><strong>IntakeStarted</strong></td><td><span class="badge sq sm s-draft">Draft</span></td><td class="mono faint">a4f1…c93</td><td><span class="faint">—</span></td></tr><tr><td class="mono">09:15:40</td><td><strong>ClassificationDerived</strong></td><td><span class="badge sq sm s-draft">Draft</span></td><td class="mono faint">a4f1…c93</td><td><span class="faint">—</span></td></tr><tr><td class="mono">09:18:11</td><td><strong>RequestSubmitted</strong></td><td><span class="badge sq sm s-submitted">Submitted</span></td><td class="mono faint">a4f1…c93</td><td><span class="faint">—</span></td></tr><tr><td class="mono">11:02:57</td><td><strong>ClassificationChanged</strong></td><td><span class="badge sq sm s-pmo">PMO Review</span></td><td class="mono faint">a4f1…c93</td><td><span class="muted">PMO override: cross-dept resource confirmed</span></td></tr><tr><td class="mono">11:04:20</td><td><strong>RoutedToIT</strong></td><td><span class="badge sq sm s-it">Submitted to IT</span></td><td class="mono faint">a4f1…c93</td><td><span class="faint">—</span></td></tr></tbody></table></div>
+
+<div class="card" style="margin-top:20px">
+<strong>Correlation IDs must be GUIDs.</strong>
+<p class="muted" style="margin:6px 0 0">The agent currently stamps <code>Text(Now())</code>
+in two differently-named variables, so rows from one conversation cannot be joined and two
+users starting in the same second collide (review findings I-H2, CC-7). Every significant
+action is supposed to land here; today the submit path writes nothing at all.</p>
+</div>
+
+<p class="src">NITRO Solution Design Document p.4</p>
+</div>
+</script>
+<script>
+document.querySelectorAll(".mount").forEach(function(m){
+  var src = document.getElementById("src" + m.dataset.i).textContent;
+  m.attachShadow({mode:"open"}).innerHTML = src;
+});
+function fit(){
+  document.querySelectorAll(".mount").forEach(function(m){
+    var stage = m.parentElement;
+    var s = stage.clientWidth / 940;
+    m.style.transform = "scale(" + s + ")";
+    var inner = m.shadowRoot.querySelector(".wrap");
+    var h = inner ? inner.getBoundingClientRect().height / s : 0;
+    stage.style.height = Math.round((h + 56) * s) + "px";
+  });
+}
+window.addEventListener("load", fit);
+window.addEventListener("resize", fit);
+setTimeout(fit, 60);
+</script>
