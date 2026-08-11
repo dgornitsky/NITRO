@@ -1,0 +1,423 @@
+kind: AdaptiveDialog
+modelDisplayName: Analyze Business Impact and Request Readiness
+modelDescription: Trigger when stakeholders need an assessment of a request's business impact, expected value, complexity, risks, dependencies, or implementation readiness. Analyze available information and generate structured recommendations to support decision making. Use only for business analysis activities; do not perform governance compliance reviews, approve requests, or alter workflow status.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: InvokeConnectorAction
+      id: invokeConnectorAction_VerifyPMO
+      input:
+        binding:
+          $filter: ="emailaddress eq '" & System.User.Email & "'"
+          $select: nod_applicationusersid, nod_isactive, nod_ispmo, nod_isadmin, emailaddress
+          entityName: nod_applicationuserses
+          organization: https://orgceafc36e.crm.dynamics.com
+
+      output:
+        kind: SingleVariableOutputBinding
+        variable: Topic.VerifyPMOResult
+
+      connectionReference: nod_NITROIntakeAgent.shared_commondataserviceforapps.0302671495104f75be0c8a4855814397
+      connectionProperties:
+        name: nod_NITROIntakeAgent.shared_commondataserviceforapps.0302671495104f75be0c8a4855814397
+        mode: Invoker
+
+      dynamicOutputSchema:
+        kind: Record
+        properties:
+          "@odata.nextLink":
+            displayName: Next link
+            description: The url to fetch next page data.
+            visibility: Advanced
+            order: 1
+            type: String
+
+          value:
+            order: 0
+            type:
+              kind: Table
+              properties:
+                _createdby_value:
+                  displayName: Created By (Value)
+                  description: Unique identifier of the user who created the record.
+                  visibility: Advanced
+                  order: 4
+                  type: String
+
+                _createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Created By (Type)
+                  description: Unique identifier of the user who created the record.
+                  visibility: Advanced
+                  order: 3
+                  type: String
+
+                _createdonbehalfby_value:
+                  displayName: Created By (Delegate) (Value)
+                  description: Unique identifier of the delegate user who created the record.
+                  visibility: Advanced
+                  order: 2
+                  type: String
+
+                _createdonbehalfby_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Created By (Delegate) (Type)
+                  description: Unique identifier of the delegate user who created the record.
+                  visibility: Advanced
+                  order: 1
+                  type: String
+
+                _modifiedby_value:
+                  displayName: Modified By (Value)
+                  description: Unique identifier of the user who modified the record.
+                  visibility: Advanced
+                  order: 21
+                  type: String
+
+                _modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Modified By (Type)
+                  description: Unique identifier of the user who modified the record.
+                  visibility: Advanced
+                  order: 20
+                  type: String
+
+                _modifiedonbehalfby_value:
+                  displayName: Modified By (Delegate) (Value)
+                  description: Unique identifier of the delegate user who modified the record.
+                  visibility: Advanced
+                  order: 19
+                  type: String
+
+                _modifiedonbehalfby_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Modified By (Delegate) (Type)
+                  description: Unique identifier of the delegate user who modified the record.
+                  visibility: Advanced
+                  order: 18
+                  type: String
+
+                _nod_manager_value:
+                  displayName: Manager (Value)
+                  visibility: Advanced
+                  order: 17
+                  type: String
+
+                _nod_manager_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Manager (Type)
+                  visibility: Advanced
+                  order: 16
+                  type: String
+
+                _ownerid_value:
+                  displayName: Owner (Value)
+                  description: Owner Id
+                  visibility: Advanced
+                  order: 26
+                  type: String
+
+                _ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Owner (Type)
+                  description: Owner Id
+                  visibility: Advanced
+                  order: 25
+                  type: String
+
+                _owningbusinessunit_value:
+                  displayName: Owning Business Unit (Value)
+                  description: Unique identifier for the business unit that owns the record
+                  visibility: Advanced
+                  order: 28
+                  type: String
+
+                _owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Owning Business Unit (Type)
+                  description: Unique identifier for the business unit that owns the record
+                  visibility: Advanced
+                  order: 27
+                  type: String
+
+                _owningteam_value:
+                  displayName: Owning Team (Value)
+                  description: Unique identifier for the team that owns the record.
+                  visibility: Advanced
+                  order: 30
+                  type: String
+
+                _owningteam_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Owning Team (Type)
+                  description: Unique identifier for the team that owns the record.
+                  visibility: Advanced
+                  order: 29
+                  type: String
+
+                _owninguser_value:
+                  displayName: Owning User (Value)
+                  description: Unique identifier for the user that owns the record.
+                  visibility: Advanced
+                  order: 32
+                  type: String
+
+                _owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname:
+                  displayName: Owning User (Type)
+                  description: Unique identifier for the user that owns the record.
+                  visibility: Advanced
+                  order: 31
+                  type: String
+
+                "@odata.id":
+                  displayName: OData Id
+                  description: OData row id
+                  order: 24
+                  type: String
+
+                createdon:
+                  displayName: Created On
+                  description: Date and time when the record was created.
+                  visibility: Advanced
+                  order: 5
+                  type: DateTime
+
+                emailaddress:
+                  displayName: Email Address
+                  description: The primary email address for the entity.
+                  visibility: Advanced
+                  order: 7
+                  type: String
+
+                importsequencenumber:
+                  displayName: Import Sequence Number
+                  description: Sequence number of the import that created this record.
+                  visibility: Advanced
+                  order: 10
+                  type: Number
+
+                modifiedon:
+                  displayName: Modified On
+                  description: Date and time when the record was modified.
+                  visibility: Advanced
+                  order: 22
+                  type: DateTime
+
+                nod_applicationusersid:
+                  displayName: ApplicationUsers
+                  description: Unique identifier for entity instances
+                  visibility: Advanced
+                  order: 0
+                  type: String
+
+                nod_department:
+                  displayName: Department
+                  visibility: Advanced
+                  order: 6
+                  type: String
+
+                nod_emailaddress:
+                  displayName: Email Address
+                  visibility: Advanced
+                  order: 8
+                  type: String
+
+                nod_entraobjectid:
+                  displayName: EntraObjectId
+                  order: 9
+                  type: String
+
+                nod_isactive:
+                  displayName: IsActive
+                  visibility: Advanced
+                  order: 11
+                  type: Boolean
+
+                nod_isadmin:
+                  displayName: IsAdmin
+                  visibility: Advanced
+                  order: 12
+                  type: Boolean
+
+                nod_isapprover:
+                  displayName: IsApprover
+                  visibility: Advanced
+                  order: 13
+                  type: Boolean
+
+                nod_isitestimatemanager:
+                  displayName: IsITEstimateManager
+                  visibility: Advanced
+                  order: 14
+                  type: Boolean
+
+                nod_ispmo:
+                  displayName: IsPMO
+                  visibility: Advanced
+                  order: 15
+                  type: Boolean
+
+                nod_name:
+                  displayName: Name
+                  order: 23
+                  type: String
+
+                nod_role:
+                  displayName: Role
+                  visibility: Advanced
+                  order: 34
+                  dynamicValuesConfig:
+                    capability: List
+
+                  type: Number
+
+                nod_title:
+                  displayName: Title
+                  visibility: Advanced
+                  order: 38
+                  type: String
+
+                nod_userprincipalnameupn:
+                  displayName: UserPrincipalName (UPN)
+                  visibility: Advanced
+                  order: 39
+                  type: String
+
+                overriddencreatedon:
+                  displayName: Record Created On
+                  description: Date and time that the record was migrated.
+                  visibility: Advanced
+                  order: 33
+                  type: DateTime
+
+                statecode:
+                  displayName: Status
+                  description: Status of the ApplicationUsers
+                  visibility: Advanced
+                  order: 35
+                  dynamicValuesConfig:
+                    capability: List
+
+                  type: Number
+
+                statuscode:
+                  displayName: Status Reason
+                  description: Reason for the status of the ApplicationUsers
+                  visibility: Advanced
+                  order: 36
+                  dynamicValuesConfig:
+                    capability: List
+
+                  type: Number
+
+                timezoneruleversionnumber:
+                  displayName: Time Zone Rule Version Number
+                  description: For internal use only.
+                  visibility: Advanced
+                  order: 37
+                  type: Number
+
+                utcconversiontimezonecode:
+                  displayName: UTC Conversion Time Zone Code
+                  description: Time zone code that was in use when the record was created.
+                  visibility: Advanced
+                  order: 40
+                  type: Number
+
+                versionnumber:
+                  displayName: Version Number
+                  description: Version Number
+                  visibility: Advanced
+                  order: 41
+                  type: Number
+
+      operationId: ListRecordsWithOrganization
+
+    - kind: ConditionGroup
+      id: conditionGroup_AccessCheck
+      conditions:
+        - id: conditionItem_Verified
+          condition: =CountRows(Topic.VerifyPMOResult.value) > 0 And First(Topic.VerifyPMOResult.value).nod_isactive = true And (First(Topic.VerifyPMOResult.value).nod_ispmo = true Or First(Topic.VerifyPMOResult.value).nod_isadmin = true)
+          actions:
+            - kind: SendActivity
+              id: sendActivity_AskWhichRequest
+              activity: Which request would you like to check for readiness? You can give me the title or request number.
+
+            - kind: Question
+              id: question_RequestLookup
+              variable: Global.VarProjectIntakeRequestId
+              prompt: Please enter the request title or request number.
+              entity:
+                kind: StringPrebuiltEntity
+                sensitivityLevel: None
+
+            - kind: InvokeFlowAction
+              id: invokeFlowAction_ResolveRequest
+              input:
+                binding:
+                  text: =Global.VarProjectIntakeRequestId
+
+              output:
+                binding:
+                  currentstatus: Topic.CurrentStatus
+                  matchstatus: Topic.varMatchStatus
+                  multiplematchesjson: Topic.MultipleMatchesJson
+                  prismsynced: Global.varPrismSynced
+                  problemstatement: Global.VarProblemStatement
+                  projectcategory: Topic.ProjectCategory
+                  requestid: Global.VarProjectIntakeRequestId
+                  requesttitle: Topic.varRequestTitle
+                  requiresprism: Topic.varRequiresPrism
+                  sponsorname: Topic.SponsorName
+
+              flowId: 34145d1d-5580-f111-ab0e-6045bd03e95a
+
+            - kind: ConditionGroup
+              id: conditionGroup_MatchCheck
+              conditions:
+                - id: conditionItem_NotFound
+                  condition: =Topic.varMatchStatus = "NotFound"
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_NotFoundMsg
+                      activity: I couldn't find a request matching that title or request number.
+
+                    - kind: EndDialog
+                      id: endDialog_NotFound
+
+                - id: conditionItem_MultipleMatches
+                  condition: =Topic.varMatchStatus = "MultipleMatches"
+                  actions:
+                    - kind: SendActivity
+                      id: sendActivity_MultipleMatchesMsg
+                      activity: |
+                        Multiple requests were found. Please enter the exact request number.
+                        {Topic.MultipleMatchesJson}
+
+                    - kind: EndDialog
+                      id: endDialog_MultipleMatches
+
+              elseActions:
+                - kind: SendActivity
+                  id: sendActivity_ReadinessReport
+                  activity: |-
+                    **Request:** {Topic.varRequestTitle}
+                    **Current status:** {Topic.CurrentStatus}
+
+                    Here's how this checks against the Estimate Readiness Checklist:
+
+                    1. Problem/outcome clear — review description below
+                    2. One coherent body of work — review description below
+                    3. Constraints/assumptions/timing documented — review description below
+
+                    **Description on file:** {Global.problemStatementText}
+
+                    This is advisory only — no status or routing has been changed.
+
+                - kind: EndDialog
+                  id: endDialog_ReportDone
+
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_AccessDenied
+          activity: This tool is available to active PMO team members and administrators only.
+
+        - kind: EndDialog
+          id: endDialog_AccessDenied
+
+inputType: {}
+outputType: {}
