@@ -1,0 +1,22 @@
+kind: AdaptiveDialog
+modelDisplayName: Process Automated Email-Based Intake Requests
+modelDescription: Trigger when the automated NITRO email intake workflow creates or updates an intake request using email content. Extract, structure, and normalize intake information from staged email data to support downstream processing. Use only for automated email-intake events; do not invoke for chat conversations, direct user interactions, PMO reviews, business analysis activities, or governance assessments.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SetVariable
+      id: setVariable_EmailCorrelationId
+      variable: Global.AuditCorrelationId
+      value: =Text(Now())
+
+inputType:
+  properties:
+    senderEmail:
+      displayName: senderEmail
+      type: String
+
+    stagingRecordId:
+      displayName: stagingRecordId
+      type: String
