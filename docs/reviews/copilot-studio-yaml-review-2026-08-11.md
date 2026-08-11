@@ -41,35 +41,58 @@ All 9 files parse as valid YAML (`yaml.safe_load`). None carries a `.yaml` / `.y
 
 | # | File | Lines | High | Med | Low |
 |---|---|---:|---:|---:|---:|
-| 1 | `Initiate New Project Request Intake` | 47 | 3 | 5 | 1 |
+| 1 | `Initiate New Project Request Intake` | 47 | 2 | 5 | 1 |
 | 2 | `Discover Business Need and Intake Requirements` | 139 | 3 | 5 | 2 |
 | 3 | `Clarify Request Type and Governance Attributes` | 111 | 4 | 4 | 2 |
 | 4 | `Validate Intake Summary Before Submission` | 262 | 4 | 5 | 2 |
-| 5 | `Submit Intake Request for Workflow Processing` | 57 | 5 | 4 | 2 |
+| 5 | `Submit Intake Request for Workflow Processing` | 57 | 6 | 4 | 2 |
 | 6 | `Generate Intake Audit Documentation` | 23 | 3 | 6 | 2 |
 | 7 | `Analyze Business Impact and Request Readiness` | 423 | 4 | 9 | 3 |
 | 8 | `Review Intake for PMO Governance Compliance` | 509 | 6 | 8 | 3 |
 | 9 | `Process Automated Email-Based Intake Requests` | 22 | 3 | 2 | 1 |
 | | **File-level total** | **1,593** | **35** | **48** | **18** |
-| — | Cross-cutting (§10) | — | 3 | 5 | 3 |
+| — | Cross-cutting (§10) | — | 2 | 5 | 3 |
+
+### Topic IDs and the call graph
+
+Topic IDs in this agent do not match their display names. Confirmed mapping:
+
+| Topic ID | Display name | Source |
+|---|---|---|
+| `topic.CaptureNeed` | `Discover Business Need and Intake Requirements` | Confirmed by owner |
+| `topic.GenerateAuditPackage` | `Generate Intake Audit Documentation` | Inferred — sole audit-package topic |
+| `topic.Untitled` | `Clarify Request Type and Governance Attributes` | Inferred from reference direction |
+| `topic.Untitled_uOl` | `Validate Intake Summary Before Submission` | Confirmed by self-reference at that file's L56 |
+| `topic.Untitled_Jsa` | `Submit Intake Request for Workflow Processing` | Inferred from reference direction |
+
+With `CaptureNeed` resolved, the intake call graph is fully traceable:
+
+```mermaid
+graph TD
+    I["Initiate New Project Request Intake"] -->|L44| D["Discover Business Need<br/>(topic.CaptureNeed)"]
+    D -->|L126| C["Clarify / Classify Request Type<br/>(topic.Untitled)"]
+    C -->|L108| V["Validate Intake Summary<br/>(topic.Untitled_uOl)"]
+    V -->|L259, No-branch only| S["Submit Intake Request<br/>(topic.Untitled_Jsa)"]
+    S -->|L45| G["Generate Intake Audit Documentation<br/>(topic.GenerateAuditPackage)"]
+    S -->|L37 repair path| D
+    S -->|L54 not approved| V
+    V -.->|Yes-branch: no elseActions| X["DEAD END — V-H1"]
+
+    style X fill:#7f1d1d,color:#fff
+    style D fill:#78350f,color:#fff
+    style S fill:#78350f,color:#fff
+```
+
+The `S → D` edge at `Submit:37` is a cycle back into full discovery, and it is the root of S-H4, S-H5 and S-H6 below.
 
 ### Known gaps in the export
 
-Three things referenced by these files are not in the branch. They are recorded as findings, but if they exist in the Copilot Studio environment and simply were not exported, the associated findings should be re-checked rather than actioned:
+Two things are still absent from the branch. They are recorded as findings, but if they exist in the Copilot Studio environment and simply were not exported, the associated findings should be re-checked rather than actioned:
 
-- **`nod_NITROIntakeAgent.topic.CaptureNeed`** — referenced from `Initiate New Project Request Intake:44` and `Submit Intake Request for Workflow Processing:37`. No corresponding file.
 - **Agent manifest / settings file** — absent. No bot definition, no solution metadata.
 - **System topics** — no `Conversation Start`, `Fallback`, `On Error`, `Escalate`, `Multiple Topics Matched`, `Signed In`, `Goodbye`, or `Reset Conversation`.
 
-`nod_NITROIntakeAgent.topic.GenerateAuditPackage` **was** resolved by the addition of `Generate Intake Audit Documentation` (file 6).
-
-Three topic IDs remain auto-generated placeholders. Mapping inferred from reference direction and one self-reference at `Validate Intake Summary Before Submission:56`:
-
-| Placeholder ID | Resolves to |
-|---|---|
-| `topic.Untitled` | `Clarify Request Type and Governance Attributes` |
-| `topic.Untitled_uOl` | `Validate Intake Summary Before Submission` |
-| `topic.Untitled_Jsa` | `Submit Intake Request for Workflow Processing` |
+Both `topic.CaptureNeed` and `topic.GenerateAuditPackage` are now accounted for, so no dialog reference in the agent is unresolved.
 
 ---
 
@@ -79,31 +102,18 @@ Entry point. Greets the user, stamps a correlation ID, writes an `IntakeStarted`
 
 | ID | Sev | Cat | Issue | Location | Suggested fix |
 |---|---|---|---|---|---|
-| I-H1 | High | BP | `dialog: nod_NITROIntakeAgent.topic.CaptureNeed` targets a topic that does not exist in the branch. The entry point's only hand-off is unresolved — the conversation ends after the audit call. | L44 | Export `CaptureNeed`, or repoint to `Discover Business Need and Intake Requirements`. See fix below. |
-| I-H2 | High | NITRO | The audit flow's `success` output is bound to `Global.VarSuccess` and then never read. An audit write can fail silently. NITRO p.4 requires *every significant action* to be written to the append-only trail; intake start is currently best-effort. | L34–37 | Add a `ConditionGroup` on `Global.VarSuccess` with retry + user-visible failure. See fix below. |
-| I-H3 | High | BP | `Global.auditCorrelationIdText = Text(Now())` is not a correlation ID. Two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined. | L18–19 | `value: =GUID()` |
+| I-H1 | High | NITRO | The audit flow's `success` output is bound to `Global.VarSuccess` and then never read. An audit write can fail silently. NITRO p.4 requires *every significant action* to be written to the append-only trail; intake start is currently best-effort. | L34–37 | Add a `ConditionGroup` on `Global.VarSuccess` with retry + user-visible failure. See fix below. |
+| I-H2 | High | BP | `Global.auditCorrelationIdText = Text(Now())` is not a correlation ID. Two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined. | L18–19 | `value: =GUID()` |
 | I-M1 | Med | BP | Flow inputs use positional names `text`, `text_1` … `text_7`. Nothing at the call site says which slot is status, which is email, which is the problem statement. Any reordering in the flow silently corrupts every audit row. | L23–32 | Rename the flow's inputs to semantic names (`eventName`, `correlationId`, `requestId`, …) and rebind. |
 | I-M2 | Med | BP | Hardcoded literals `"IntakeStarted"` and `"Draft"`, plus a hardcoded `flowId` GUID. The GUID breaks on ALM promotion to UAT/Prod. | L25, L32, L39 | Move status strings to a shared global; move `flowId` to an environment variable. |
 | I-M3 | Med | BP | Reads `Global.VarProblemStatement`, which nothing on this path ever writes. The audit row always records `"(not yet captured)"`. | L31 | Either drop the field or move the audit write to after capture. |
-| I-M4 | Med | BP | `BeginDialog` binds output `problemStatementText: Global.problemStatementText`, but no topic in the agent ever assigns that variable. See §10 CC-2. | L45–47 | Fix the variable split first (CC-2), then rebind. |
-| I-M5 | Med | BP | `intent: {}` — no trigger phrases. See §10 CC-7. | L7 | Add trigger phrases. |
+| I-M4 | Med | BP | `BeginDialog` binds output `problemStatementText: Global.problemStatementText` from `CaptureNeed` (= file 2). File 2 *declares* `problemStatementText` in its `outputType` but never assigns it — it writes `Global.problemDescription` instead. The binding is schema-valid and resolves against a real declared output, so nothing errors; it just always writes blank. This is the confirmed root of the D-H1 / CC-2 data loss. | L45–47 | Fix D-H1 in file 2; this binding then works unchanged. |
+| I-M5 | Med | BP | `intent: {}` — no trigger phrases. See §10 CC-6. | L7 | Add trigger phrases. |
 | I-L1 | Low | BP | No `EndDialog`; no `inputType` / `outputType` declared, unlike the other topics. | L47 | Add explicit `inputType: {}` / `outputType: {}` for consistency. |
 
 ### Key fixes
 
-**I-H1 — repoint the hand-off** (if `CaptureNeed` is genuinely gone):
-
-```yaml
-    - kind: BeginDialog
-      id: o9bEOX
-      input: {}
-      dialog: nod_NITROIntakeAgent.topic.DiscoverBusinessNeed
-      output:
-        binding:
-          problemStatementText: Global.problemStatementText
-```
-
-**I-H2 / I-H3 — make the audit write verifiable:**
+**I-H1 / I-H2 — make the audit write verifiable:**
 
 ```yaml
     - kind: SetVariable
@@ -141,7 +151,7 @@ Entry point. Greets the user, stamps a correlation ID, writes an `IntakeStarted`
               id: endDialog_AuditFailed
 ```
 
-Note `GUID()` also resolves the `Global.auditCorrelationIdText` / `Global.AuditCorrelationId` naming split described in CC-8; this snippet standardises on `Global.AuditCorrelationId`.
+Note `GUID()` also resolves the `Global.auditCorrelationIdText` / `Global.AuditCorrelationId` naming split described in CC-7; this snippet standardises on `Global.AuditCorrelationId`.
 
 ---
 
@@ -158,7 +168,7 @@ Captures the free-text business need, optionally probes once for more detail, cr
 | D-M2 | Med | BP | Three Power Fx idioms for the same concept in one file: `IsBlank(...)` (L34), `= Blank()` (L98, L114), `And` (L50) vs `&&` (L98). | L34, L50, L98, L114 | Standardise on `IsBlank()` and the named operators `And` / `Or`. |
 | D-M3 | Med | BP | `inputType.problemStatementText` is declared but never read in the topic body. | L128–132 | Remove, or consume it to support resuming a draft. |
 | D-M4 | Med | BP | Hardcoded `flowId: c3d4732b-...`. | L92 | Move to an environment variable. |
-| D-M5 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-7. |
+| D-M5 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-6. |
 | D-L1 | Low | BP | `allowLatencyMessage: false` on a flow that writes to Dataverse. If the write is slow the user sees nothing at all. | L79–80 | Set to `true`. |
 | D-L2 | Low | NITRO | `sensitivityLevel: None` on free-text prompts that invite systems, sponsors, deadlines, and revenue detail. The NITRO document is marked CONFIDENTIAL and p.5 commits to data staying in-tenant. | L28, L68 | Raise to an appropriate sensitivity level so the value is masked in transcripts and telemetry. |
 
@@ -247,7 +257,7 @@ Generates a title, then asks eight free-text questions covering sponsor, systems
 | C-M1 | Med | BP | `SearchAndSummarizeContent` is used as a general text generator with no knowledge source attached. That node is for grounded search over knowledge; using it for title generation is unsupported and returns blank when no source matches. There is also no fallback if `VarRequestTitle` comes back empty. | L9–12 | Use a generative prompt action, and guard the result. See fix below. |
 | C-M2 | Med | BP | All eight questions use `StringPrebuiltEntity`. Category, deadline and revenue impact are all closed-domain in the app and the doc, but here they are free text — so no downstream logic can branch on them deterministically. | L18–104 | Convert category, deadline band and revenue impact to `ClosedListEntity`. |
 | C-M3 | Med | BP | No validation or blank handling on any of the eight answers, and no confirmation. A user can answer "idk" to all eight and proceed. | L18–104 | Add `IsBlank` guards on the fields that gate submission (`VarProjectCategory` at minimum, per `Submit:28`). |
-| C-M4 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-7. |
+| C-M4 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-6. |
 | C-L1 | Low | BP | Eight near-identical `Question` blocks, 87 lines of copy-paste. | L18–104 | Acceptable in Copilot Studio, but consider a question-loop over a collection if the list grows. |
 | C-L2 | Low | BP | `inputType: {}` / `outputType: {}` are empty although the topic produces nine globals consumed by three other topics. The contract is invisible. | L110–111 | Declare the outputs. |
 
@@ -464,11 +474,12 @@ Gates on summary approval, sets status and timestamp, checks required fields, an
 | S-H2 | High | NITRO | Status is set to `"Under PMO Review"`. That value appears nowhere in the NITRO doc or the app. The doc (p.4) and the Power Apps source both use `PMO Review` (`nod_pr_status_choice.'PMO Review'`). Worse, p.4 sequences submission as `Submitted` first, with `PMO Review` reached only after the PMO Manager triages — this topic skips a lifecycle stage. | L18–19 | `value: "Submitted"` and let PMO triage advance it. See fix below. |
 | S-H3 | High | BP | The `modelDescription` promises to *"invoke workflow processing, handle success or failure responses, and communicate the outcome to the user."* None of that exists: no `InvokeFlowAction`, no success/failure branch, no confirmation message. On the happy path the user is told nothing at all. | whole topic | Add the flow invoke and outcome handling. See fix below. |
 | S-H4 | High | BP | The missing-information branch sends a message, calls `CaptureNeed`, and then **ends**. It never returns to the submission check, so a user who fills the gap still has to restart. | L28–40 | `GotoAction` back to `conditionGroup_AWafsy` after capture. |
-| S-H5 | High | BP | `dialog: nod_NITROIntakeAgent.topic.CaptureNeed` does not exist in the branch. | L37 | See I-H1. |
+| S-H5 | High | BP | **The repair path creates a duplicate Dataverse request.** `CaptureNeed` is `Discover Business Need and Intake Requirements` (file 2), a full discovery topic — not a targeted field-repair dialog. Every entry into it unconditionally runs the create-request flow at file 2 L77–92, whose output `newrequestid` overwrites `Global.VarProjectIntakeRequestId`. So a submission missing one field spawns a second intake record and the original request ID is lost. File 2 then hands off to Classify (its L126), re-asking all eight classification questions. | L34–40 | Do not reuse the discovery topic for repair. See fix below. |
+| S-H6 | High | BP | **The required-field guard can never be satisfied.** It tests `IsBlank(Global.problemStatementText)`, which is blank on every normal path (D-H1) — so the repair branch is *always* taken. The repair then binds its result to `Topic.problemStatementText` (S-M1), a different scope, leaving the global still blank. The condition is structurally unsatisfiable: no number of repair cycles can make it false. | L28, L40 | Fix D-H1, and bind to `Global.problemStatementText`. See fix below. |
 | S-M1 | Med | BP | Output binds to `Topic.problemStatementText` — the only use of `Topic.` scope for this value anywhere in the agent, and it is not declared in `inputType`/`outputType`. | L40 | Bind to `Global.problemStatementText`. |
 | S-M2 | Med | NITRO | Status is written to a Copilot Studio global only. The app stores it in the Dataverse choice column `'Project Intake Status'`. Nothing here persists — the status change is invisible to the PMO Queue. | L18–19 | Patch Dataverse via flow, not just a global. |
 | S-M3 | Med | BP | `Global.varSubmissionTimestamp` uses a lowercase `var` prefix, unlike the `Var`/bare conventions elsewhere, and is never read by any topic. | L21–22 | Rename or remove. |
-| S-M4 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-7. |
+| S-M4 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-6. |
 | S-L1 | Low | BP | `=Global.VarSummaryApproved = true` — redundant comparison. | L13 | `=Global.VarSummaryApproved` |
 | S-L2 | Low | BP | `dialog: nod_NITROIntakeAgent.topic.Untitled_uOl` — placeholder ID. | L54 | Rename the topic ID. |
 
@@ -525,21 +536,90 @@ Gates on summary approval, sets status and timestamp, checks required fields, an
 
 The confirmation message reflects NITRO p.2's *"Every requestor sees current status at any time without contacting the PMO"* — today the user submits into silence.
 
-**S-H4 — return to the submission check after capture:**
+**S-H4 / S-H5 / S-H6 — repair in place instead of re-running discovery.** Replace the whole missing-information branch at L28–40. This asks only for what is actually missing, writes to the global the guard reads, creates no second Dataverse record, and re-checks with a ceiling:
 
 ```yaml
-                    - kind: BeginDialog
-                      id: HyNOWS
-                      input: {}
-                      dialog: nod_NITROIntakeAgent.topic.DiscoverBusinessNeed
-                      output:
-                        binding:
-                          problemStatementText: Global.problemStatementText
+                - id: conditionItem_9A35Cq
+                  condition: |-
+                    =IsBlank(Global.problemStatementText)
+                     Or IsBlank(Global.VarRequestTitle)
+                     Or IsBlank(Global.VarProjectCategory)
+                  actions:
+                    - kind: ConditionGroup
+                      id: conditionGroup_RepairCeiling
+                      conditions:
+                        - id: conditionItem_TooManyRepairs
+                          condition: =Topic.VarRepairAttempts >= 2
+                          actions:
+                            - kind: SendActivity
+                              id: sendActivity_RepairGaveUp
+                              activity: I still don't have everything needed to submit this. Your request is saved as a draft — please contact the PMO and they'll help you finish it.
+                            - kind: EndDialog
+                              id: endDialog_RepairGaveUp
+
+                    - kind: SetVariable
+                      id: incrementRepairAttempts
+                      variable: Topic.VarRepairAttempts
+                      value: =Topic.VarRepairAttempts + 1
+
+                    - kind: SendActivity
+                      id: sendActivity_RmnjTz
+                      activity: Almost there — I just need a couple more details before I can submit this.
+
+                    - kind: ConditionGroup
+                      id: conditionGroup_RepairDescription
+                      conditions:
+                        - id: conditionItem_NeedDescription
+                          condition: =IsBlank(Global.problemStatementText)
+                          actions:
+                            - kind: Question
+                              id: repairDescription
+                              interruptionPolicy:
+                                allowInterruption: true
+                              variable: Global.problemStatementText
+                              prompt: Can you describe what you need, in a sentence or two?
+                              entity:
+                                kind: StringPrebuiltEntity
+                                sensitivityLevel: None
+
+                    - kind: ConditionGroup
+                      id: conditionGroup_RepairTitle
+                      conditions:
+                        - id: conditionItem_NeedTitle
+                          condition: =IsBlank(Global.VarRequestTitle)
+                          actions:
+                            - kind: Question
+                              id: repairTitle
+                              interruptionPolicy:
+                                allowInterruption: true
+                              variable: Global.VarRequestTitle
+                              prompt: What should we call this request?
+                              entity:
+                                kind: StringPrebuiltEntity
+                                sensitivityLevel: None
+
+                    - kind: ConditionGroup
+                      id: conditionGroup_RepairCategory
+                      conditions:
+                        - id: conditionItem_NeedCategory
+                          condition: =IsBlank(Global.VarProjectCategory)
+                          actions:
+                            - kind: Question
+                              id: repairCategory
+                              interruptionPolicy:
+                                allowInterruption: true
+                              variable: Global.VarProjectCategory
+                              prompt: What area does this fall under?
+                              entity:
+                                kind: StringPrebuiltEntity
+                                sensitivityLevel: None
 
                     - kind: GotoAction
                       id: recheckRequiredFields
                       actionId: conditionGroup_AWafsy
 ```
+
+Initialise `Topic.VarRepairAttempts` to `0` at the top of the topic. Note the ceiling is load-bearing: without it, the `GotoAction` back to `conditionGroup_AWafsy` is an unbounded loop for as long as D-H1 is unfixed.
 
 ---
 
@@ -557,7 +637,7 @@ Resolves the `GenerateAuditPackage` reference from `Submit`. Announces that it i
 | A-M3 | Med | NITRO | No correlation-ID linkage. Neither `Global.auditCorrelationIdText` (set in `Initiate`) nor `Global.AuditCorrelationId` (set in the email topic) is referenced, so this package cannot be joined to the audit rows those topics create. | L13–16 | Include the correlation ID. See fix below. |
 | A-M4 | Med | BP | References an *"Agent Auditor"* child agent and *"Child Agents:"* in the payload. No such agent, topic, or connector exists anywhere in the branch. | L16 | Remove the claim, or wire up the child agent. |
 | A-M5 | Med | BP | `Global.NITROAuditPackage` uses neither the `Var` prefix nor the bare camelCase used elsewhere — a fourth naming convention. See §10 CC-2. | L15 | `Global.VarAuditPackage`. |
-| A-M6 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-7. |
+| A-M6 | Med | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-6. |
 | A-L1 | Low | BP | `inputType: {}` — the topic accepts no request identifier, so it cannot target a specific request and is not reusable across the PMO review or email-intake paths. | L22–23 | Accept `requestId` as input. |
 | A-L2 | Low | BP | The payload is a single 600-character line using double spaces as pseudo-formatting. Unreadable in diffs and unmaintainable. | L16 | Use a YAML block scalar. |
 
@@ -647,7 +727,7 @@ Verifies the caller is an active PMO member or admin, looks up a request by titl
 | B-M6 | Med | BP | The "Estimate Readiness Checklist" is three hardcoded lines that all say *"review description below"*. No assessment is performed, contradicting the `modelDescription` promise of *"structured recommendations."* Note file 8 implements a real version of this — see B-M12. | L401–405 | Port the Check1/Check2 logic from `Review Intake for PMO Governance Compliance:426–450`. |
 | B-M7 | Med | BP | `question_RequestLookup` is the only `Question` in the agent with no `interruptionPolicy`. | L340–346 | Add `interruptionPolicy: { allowInterruption: true }`. |
 | B-M8 | Med | BP | Three naming conventions inside one binding block: `Topic.varMatchStatus`, `Topic.ProjectCategory`, `Global.varPrismSynced`. | L356–365 | Standardise — see §10 CC-2. |
-| B-M9 | Med | BP | The 320-line PMO verification block is duplicated verbatim in file 8. | L9–328 | Extract to a shared subtopic — see §10 CC-5. |
+| B-M9 | Med | BP | The 320-line PMO verification block is duplicated verbatim in file 8. | L9–328 | Extract to a shared subtopic — see §10 CC-4. |
 | B-L1 | Low | BP | ~300 lines of `dynamicOutputSchema` describing 40+ columns when `$select` requests only 5. | L27–327 | Trim to the selected columns. |
 | B-L2 | Low | BP | `Topic.ProjectCategory` and `Topic.SponsorName` are bound from the flow and never used. | L361, L365 | Remove the bindings. |
 | B-L3 | Low | BP | Hardcoded `connectionReference` and `flowId` GUIDs. | L22–24, L367 | Environment variables. |
@@ -755,12 +835,12 @@ The PMO governance review. Verifies the caller, resolves a request, and evaluate
 | R-M3 | Med | BP | `Topic.MatchStatus` here vs `Topic.varMatchStatus` in file 7 — same flow output, two names. | L370 | Standardise. |
 | R-M4 | Med | BP | `NotFound` and `MultipleMatches` dead-end, and raw JSON is shown to the user — identical to B-M1/B-M2/B-M3. | L390–406 | See B-M1 fix. |
 | R-M5 | Med | BP | No error handling on the connector call. | L9–328 | See B-H2 fix. |
-| R-M6 | Med | BP | The entire PMO verification block is duplicated from file 7. | L9–333 | See §10 CC-5. |
+| R-M6 | Med | BP | The entire PMO verification block is duplicated from file 7. | L9–333 | See §10 CC-4. |
 | R-M7 | Med | NITRO | Prism bindings (`prismsynced`, `requiresprism`) in an MVP topic. | L372, L377 | See B-M5. |
 | R-M8 | Med | BP | OData filter string concatenation — same as B-M4. | L13 | See B-M4. |
 | R-L1 | Low | BP | Six flow outputs bound and never used: `Benefit`, `RevenueImpact`, `ITSystemsImpacted`, `ProjectCategory`, `SponsorName`, `RequestId`. Several are exactly what R-M2 says are unavailable. | L366–379 | Consume them in checks 3–7, or remove. |
 | R-L2 | Low | BP | ~290 lines of `dynamicOutputSchema` bloat. | L27–327 | Trim to selected columns. |
-| R-L3 | Low | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-7. |
+| R-L3 | Low | BP | `intent: {}` — no trigger phrases. | L7 | See §10 CC-6. |
 
 ### Key fixes
 
@@ -942,16 +1022,15 @@ Agent-level issues that belong to no single file. Several are the aggregate view
 | ID | Sev | Cat | Issue | Location | Suggested fix |
 |---|---|---|---|---|---|
 | CC-1 | High | BP | **No system topics and no agent manifest anywhere in the branch.** There is no `Fallback`, `On Error`, `Escalate`, `Conversation Start`, or `Multiple Topics Matched` topic. The agent has no global error handling, so every dead end catalogued above terminates the conversation in silence rather than falling back. | branch-wide | Export the system topics and customise `Fallback` and `On Error` at minimum. |
-| CC-2 | High | BP | **Four competing names for the problem statement**, so it never survives a topic hand-off: `Global.problemDescription` (written in file 2, read nowhere), `Global.problemStatementText` (read by files 1, 3, 4, 7 — written by nobody), `Global.VarProblemStatement` (written by file 7's flow), `Topic.ProblemStatement` (file 8). Naming conventions collide too: `Var` prefix, lowercase `var`, bare camelCase, and bare PascalCase all appear, sometimes within one binding block. | files 1–4, 7, 8 | Standardise on `Global.problemStatementText`, and adopt one casing convention agent-wide. |
-| CC-3 | High | BP | `nod_NITROIntakeAgent.topic.CaptureNeed` does not exist in the branch but is referenced from two topics — including the entry point's only hand-off. | file 1 L44, file 5 L37 | Export the topic or repoint both references. |
-| CC-4 | Med | BP | Three topic IDs remain auto-generated placeholders (`Untitled`, `Untitled_uOl`, `Untitled_Jsa`) even though display names were set. `Validate Intake Summary Before Submission:56` embeds one in a Power Fx choice comparison, so renaming requires a coordinated edit or the condition silently stops matching. | files 2, 3, 4, 5 | Rename topic IDs in Copilot Studio; update the L56 comparison in the same change. |
-| CC-5 | Med | BP | The PMO verification block — `InvokeConnectorAction` plus its `dynamicOutputSchema` — is duplicated near-verbatim between files 7 and 8: **640 of those two files' 932 lines**. Any change to the role model must be made twice. | file 7 L9–328, file 8 L9–328 | Extract to a single `VerifyPMOAccess` subtopic returning `isVerifiedPMO` as a boolean, and `BeginDialog` into it from both. |
-| CC-6 | Med | BP | Environment-specific values hardcoded throughout: one Dataverse org URL (×2), one connection reference GUID (×2), and three distinct flow GUIDs. None is parameterised. There is no working ALM path from dev to UAT to production, and NITRO is entering UAT now with Q3 2026 go-live (p.7). | files 1, 2, 6, 7, 8 | Move every GUID and URL to Power Platform environment variables. |
-| CC-7 | Med | BP | `intent: {}` on **all nine topics** — the agent has zero trigger phrases. Routing depends entirely on generative orchestration over `modelDescription`. The descriptions are well written and mutually exclusive, which mitigates this, but there is no deterministic fallback if orchestration is disabled or misroutes, and no way to test routing coverage. | all files, L7 | Add 5–10 trigger phrases per topic as a deterministic floor. |
-| CC-8 | Med | BP | Two correlation-ID variables (`Global.auditCorrelationIdText`, `Global.AuditCorrelationId`), both assigned `Text(Now())`, never joined. Neither is a GUID; both collide under concurrent use and are locale-dependent. Audit rows written by file 1 cannot be correlated with the package built by file 6. | file 1 L18, file 6, file 9 L11 | One variable, `Global.AuditCorrelationId`, assigned `=GUID()`. |
-| CC-9 | Low | BP | No file carries a `.yaml` or `.yml` extension. Editors, YAML language servers, and CI linting all skip them — which is why the truncation in file 8 (R-H1) went unnoticed. | all files | Rename to `*.yaml` and add a YAML lint step in CI. |
-| CC-10 | Low | BP | An empty 1-byte file named `AI Topic` sits at the repo root. | `/AI Topic` | Delete, or move into `Topics/` if it was meant to be a real topic. |
-| CC-11 | Low | NITRO | The status `Rejected` appears nowhere in the agent or the app source, though the NITRO status model (p.4) defines it as a terminal state. | branch-wide | Confirm rejection is handled somewhere in the solution. |
+| CC-2 | High | BP | **Four competing names for the problem statement**, so it never survives a topic hand-off. Agent-wide there is exactly **one** unconditional write to `Global.problemStatementText` — file 1 L47, binding file 2's declared-but-never-assigned output, so it writes blank. The only real write is file 4 L106, reachable solely if a user opts to correct the description. Meanwhile file 2 writes `Global.problemDescription` (read nowhere), file 7's flow writes `Global.VarProblemStatement`, and file 8 uses `Topic.ProblemStatement`. Casing collides too: `Var` prefix, lowercase `var`, bare camelCase and bare PascalCase all appear, sometimes in one binding block. | files 1–5, 7, 8 | Standardise on `Global.problemStatementText`; adopt one casing convention agent-wide. |
+| CC-3 | Med | BP | Topic IDs bear no relation to display names, and three remain auto-generated placeholders (`Untitled`, `Untitled_uOl`, `Untitled_Jsa`). Two more are opaque (`CaptureNeed` → *Discover Business Need*, `GenerateAuditPackage` → *Generate Intake Audit Documentation*) — resolvable only by asking the owner. `Validate Intake Summary Before Submission:56` embeds one placeholder in a Power Fx choice comparison, so renaming requires a coordinated edit or the condition silently stops matching. | files 1–5 | Rename topic IDs to match display names; update the L56 comparison in the same change. |
+| CC-4 | Med | BP | The PMO verification block — `InvokeConnectorAction` plus its `dynamicOutputSchema` — is duplicated near-verbatim between files 7 and 8: **640 of those two files' 932 lines**. Any change to the role model must be made twice. | file 7 L9–328, file 8 L9–328 | Extract to a single `VerifyPMOAccess` subtopic returning `isVerifiedPMO` as a boolean, and `BeginDialog` into it from both. |
+| CC-5 | Med | BP | Environment-specific values hardcoded throughout: one Dataverse org URL (×2), one connection reference GUID (×2), and three distinct flow GUIDs. None is parameterised. There is no working ALM path from dev to UAT to production, and NITRO is entering UAT now with Q3 2026 go-live (p.7). | files 1, 2, 6, 7, 8 | Move every GUID and URL to Power Platform environment variables. |
+| CC-6 | Med | BP | `intent: {}` on **all nine topics** — the agent has zero trigger phrases. Routing depends entirely on generative orchestration over `modelDescription`. The descriptions are well written and mutually exclusive, which mitigates this, but there is no deterministic fallback if orchestration is disabled or misroutes, and no way to test routing coverage. | all files, L7 | Add 5–10 trigger phrases per topic as a deterministic floor. |
+| CC-7 | Med | BP | Two correlation-ID variables (`Global.auditCorrelationIdText`, `Global.AuditCorrelationId`), both assigned `Text(Now())`, never joined. Neither is a GUID; both collide under concurrent use and are locale-dependent. Audit rows written by file 1 cannot be correlated with the package built by file 6. | file 1 L18, file 6, file 9 L11 | One variable, `Global.AuditCorrelationId`, assigned `=GUID()`. |
+| CC-8 | Low | BP | No file carries a `.yaml` or `.yml` extension. Editors, YAML language servers, and CI linting all skip them — which is why the truncation in file 8 (R-H1) went unnoticed. | all files | Rename to `*.yaml` and add a YAML lint step in CI. |
+| CC-9 | Low | BP | An empty 1-byte file named `AI Topic` sits at the repo root. | `/AI Topic` | Delete, or move into `Topics/` if it was meant to be a real topic. |
+| CC-10 | Low | NITRO | The status `Rejected` appears nowhere in the agent or the app source, though the NITRO status model (p.4) defines it as a terminal state. | branch-wide | Confirm rejection is handled somewhere in the solution. |
 
 ---
 
@@ -961,27 +1040,31 @@ Agent-level issues that belong to no single file. Several are the aggregate view
 
 | Severity | File-level | Cross-cutting | Total |
 |---|---:|---:|---:|
-| **High** | 35 | 3 | **38** |
+| **High** | 35 | 2 | **37** |
 | **Medium** | 48 | 5 | **53** |
 | **Low** | 18 | 3 | **21** |
-| **Total** | **101** | **11** | **112** |
+| **Total** | **101** | **10** | **111** |
 
-All nine files are valid YAML and use correct Copilot Studio schema keys. The defects are in flow logic, variable plumbing, and alignment with the NITRO document — not in syntax. That distinction matters: **none of the High findings would be caught by a YAML linter**, including the file truncation.
+All nine files are valid YAML and use correct Copilot Studio schema keys. Every dialog reference resolves. The defects are in flow logic, variable plumbing, and alignment with the NITRO document — not in syntax. That distinction matters: **none of the High findings would be caught by a YAML linter**, including the file truncation.
 
-### Top 3 to fix first
+### Fix these in order
 
-**1 — Nothing can be submitted through the agent today.** `Validate Intake Summary Before Submission` has no `elseActions` on `branchOnConfirm` (V-H1), so answering *"Yes, looks good"* falls off the end of the topic. The approval flag and the hand-off to Submit are both buried inside the *"No"* branch. The only path to submission is to say "No" and then successfully rename a field. Even if a user gets there, `Submit` stores the literal string `Now()` as the submission timestamp (S-H1), sets a status value that exists in neither the doc nor the app (S-H2), never invokes a workflow, and never tells the user anything happened (S-H3). *Fix V-H1 first — it is roughly ten lines and it unblocks the primary user journey.*
+The top two findings interact, and **the order matters** — see the sequencing warning below.
 
-**2 — The user's description never leaves the first topic.** `Discover` writes `Global.problemDescription`; classification, summary, submission and both PMO topics all read `Global.problemStatementText`, which nothing writes (CC-2, D-H1). Downstream, the title is generated from a blank string, the summary shows an empty Description, and the readiness reports render nothing where the problem statement should be. Four names exist for this one value. *One rename across five files fixes the single highest-impact data defect in the agent.*
+**1 — The user's description never leaves the first topic.** `Discover` writes `Global.problemDescription`. It *declares* `problemStatementText` as an output but never assigns it, so file 1's binding at L47 — the only unconditional write to `Global.problemStatementText` in the agent — always writes blank. Classification, summary, submission and both PMO topics then read that empty variable (CC-2, D-H1). The title is generated from a blank string, the summary shows an empty Description, the readiness reports render nothing where the problem statement should be, and `Submit`'s required-field guard can never pass (S-H6). *One rename across five files fixes the highest-impact data defect in the agent, and it is the prerequisite for fix 2.*
 
-**3 — The audit trail required by the NITRO document is not being written.** p.4 commits to *"every significant action written to an append-only audit trail in Dataverse."* In practice: `Initiate` calls an audit flow but discards the `success` result (I-H2); `Generate Intake Audit Documentation` writes nothing to Dataverse at all and its "package" is a hardcoded paragraph about the agent rather than the request (A-H1, A-H2); and the two correlation IDs are non-unique timestamps that cannot be joined (CC-8). With UAT underway and Q3 2026 go-live, this is the finding most likely to fail a governance check rather than a functional one.
+**2 — Nothing can be submitted through the agent today.** `Validate Intake Summary Before Submission` has no `elseActions` on `branchOnConfirm` (V-H1), so answering *"Yes, looks good"* falls off the end of the topic. The approval flag and the hand-off to Submit are both buried inside the *"No"* branch. The only path to submission is to say "No" and then successfully rename a field. Even if a user gets there, `Submit` stores the literal string `Now()` as the submission timestamp (S-H1), sets a status value that exists in neither the doc nor the app (S-H2), never invokes a workflow, and never tells the user anything happened (S-H3).
+
+> **⚠ Sequencing warning — do not fix V-H1 before D-H1.** Today the V-H1 dead end is inadvertently acting as a circuit breaker. `Submit`'s required-field guard tests `Global.problemStatementText`, which is always blank, so the repair branch always fires; that branch calls `CaptureNeed` — which is the *full* `Discover` topic — re-running the create-request flow and spawning a duplicate Dataverse record (S-H5), then chaining onward through Classify → Validate → Submit. Closing the V-H1 dead end on its own converts that into an unbounded loop that writes a new intake record on every pass. Land D-H1 (and the S-H5/S-H6 repair rewrite) first, then V-H1.
+
+**3 — The audit trail required by the NITRO document is not being written.** p.4 commits to *"every significant action written to an append-only audit trail in Dataverse."* In practice: `Initiate` calls an audit flow but discards the `success` result (I-H1); `Generate Intake Audit Documentation` writes nothing to Dataverse at all and its "package" is a hardcoded paragraph about the agent rather than the request (A-H1, A-H2); and the two correlation IDs are non-unique timestamps that cannot be joined (CC-7). With UAT underway and Q3 2026 go-live, this is the finding most likely to fail a governance check rather than a functional one.
 
 ### Also fix before UAT sign-off
 
 - **`Review Intake for PMO Governance Compliance` is truncated** at line 509 (R-H1) and has no access-denied branch (R-H2), so non-PMO users get silence. Re-exporting the file is mechanical and should happen regardless of the rest of this review.
 - **The NITRO 5-question governance gate is not implemented anywhere** (C-H1). No topic derives `Just Do It` / `PMO Triage` / `Steering Committee`, yet the Power Apps side uses those literals 24 times. The agent and the app currently disagree about what intake produces.
-- **Hardcoded org URLs and flow GUIDs** (CC-6) will break the promotion to UAT and production.
+- **Hardcoded org URLs and flow GUIDs** (CC-5) will break the promotion to UAT and production.
 
 ### What is working well
 
-Worth preserving as the patterns to standardise on: the `modelDescription` blocks are consistently written with explicit negative scoping (*"do not perform governance reviews…"*), which is what makes generative orchestration viable despite CC-7. The retry-with-ceiling-then-escalate pattern in `Discover` (L94–122) is the right shape and should be the template for the dead-end fixes in files 4, 7 and 8. Check 1 in the governance review (file 8, L426–440) is a genuine threshold test that generates its own evidence string — that is the model the other six checks should follow. And the access-denied handling in file 7 (L414–420) is exactly what file 8 is missing.
+Worth preserving as the patterns to standardise on: the `modelDescription` blocks are consistently written with explicit negative scoping (*"do not perform governance reviews…"*), which is what makes generative orchestration viable despite CC-6. The retry-with-ceiling-then-escalate pattern in `Discover` (L94–122) is the right shape and should be the template for the dead-end fixes in files 4, 7 and 8. Check 1 in the governance review (file 8, L426–440) is a genuine threshold test that generates its own evidence string — that is the model the other six checks should follow. And the access-denied handling in file 7 (L414–420) is exactly what file 8 is missing.
