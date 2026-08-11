@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NITRO — Copilot Studio configuration review</title>
+<style>
+:root{
+  --ground:#ffffff; --frame:#ffffff; --sunk:#f4f4f5; --sunk2:#ebebed;
+  --line:#e3e3e6; --line-soft:#efeff1;
+  --ink:#09090b; --muted:#52525b; --faint:#9b9ba3;
+  --hi:#b3200f; --hi-bg:#fdeceb; --hi-line:#f2c9c5;
+  --md:#9a5b00; --md-bg:#fdf3e2; --md-line:#f0dcb6;
+  --lo:#55555f; --lo-bg:#f1f1f3; --lo-line:#dededf;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+    --line:#28282e; --line-soft:#1e1e22;
+    --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+    --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+    --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+    --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+  --line:#28282e; --line-soft:#1e1e22;
+  --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+  --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+  --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+  --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1140px;margin:0 auto;padding:48px 28px 90px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);
+  padding:1px 5px;border-radius:4px;white-space:nowrap}
+em{font-style:italic}
+
+/* header */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:660;letter-spacing:-.032em;line-height:1.04;
+  margin:0 0 14px;text-wrap:balance;max-width:17ch}
+.lede{font-size:16.5px;color:var(--muted);margin:0;max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin:28px 0 0;border:1px solid var(--line);
+  border-radius:9px;overflow:hidden}
+.facts div{flex:1 1 150px;padding:12px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:none}
+.facts dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-weight:650;margin:0 0 2px}
+.facts dd{margin:0;font-size:14.5px;font-weight:600;font-family:var(--mono)}
+
+/* severity summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-top:38px}
+.sv{border:1px solid var(--line);border-radius:9px;padding:16px 18px;background:var(--frame)}
+.sv .n{font-size:38px;font-weight:680;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.sv .k{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;
+  margin-top:7px;color:var(--muted)}
+.sv.h .n{color:var(--hi)} .sv.m .n{color:var(--md)} .sv.l .n{color:var(--lo)}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:16px;background:var(--sunk)}
+.bar i{display:block}
+.bar .bh{background:var(--hi)} .bar .bm{background:var(--md)} .bar .bl{background:var(--lo)}
+
+/* priorities */
+h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);margin:52px 0 16px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.prio{display:flex;flex-direction:column;gap:12px}
+.pr{display:flex;gap:16px;border:1px solid var(--line);border-radius:9px;padding:17px 19px;
+  background:var(--frame)}
+.pr .rank{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--faint);
+  flex:none;width:22px;padding-top:2px}
+.pr h3{margin:0 0 5px;font-size:15.5px;font-weight:650;letter-spacing:-.012em}
+.pr p{margin:0;font-size:14px;color:var(--muted)}
+.warnbox{border:1px solid var(--md-line);background:var(--md-bg);border-radius:9px;
+  padding:15px 18px;margin-top:14px;font-size:14px}
+.warnbox strong{color:var(--md)}
+
+/* graph */
+.graphwrap{border:1px solid var(--line);border-radius:9px;background:var(--frame);
+  padding:14px 10px;overflow-x:auto}
+.graph{display:block;width:100%;min-width:720px;height:auto}
+.graph .nodes rect{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+.graph .nodes rect.hot{fill:var(--md-bg);stroke:var(--md-line)}
+.graph .lbl text{fill:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:620;
+  text-anchor:middle}
+.graph .lbl text.sm{fill:var(--faint);font-family:var(--mono);font-size:9.5px;font-weight:400}
+.graph .edges path{fill:none;stroke:var(--faint);stroke-width:1.4}
+.graph .edges path.warn{stroke:var(--md);stroke-width:1.8}
+.graph .edges path.dead{stroke:var(--hi);stroke-dasharray:4 3}
+.graph .ahead{fill:var(--faint)} .graph .ahead-warn{fill:var(--md)}
+.graph .warn-lbl{fill:var(--md);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:middle}
+.graph .dead-lbl{fill:var(--hi);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:start}
+.graph text.sm.warn-lbl,.graph text.sm.dead-lbl{font-family:var(--mono);font-size:9.5px;
+  font-weight:400}
+
+/* toolbar */
+.bar-tools{position:sticky;top:0;z-index:20;background:var(--ground);
+  border-bottom:1px solid var(--line);padding:12px 0;margin:44px 0 0;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{font:inherit;font-size:12.5px;font-weight:620;padding:5px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--frame);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sunk2);color:var(--ink);border-color:var(--faint)}
+.chip.h[aria-pressed="true"]{background:var(--hi-bg);color:var(--hi);border-color:var(--hi-line)}
+.chip.m[aria-pressed="true"]{background:var(--md-bg);color:var(--md);border-color:var(--md-line)}
+.chip.l[aria-pressed="true"]{background:var(--lo-bg);color:var(--lo);border-color:var(--lo-line)}
+.chip:focus-visible,#q:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#q{font:inherit;font-size:13px;padding:6px 12px;border-radius:7px;border:1px solid var(--line);
+  background:var(--frame);color:var(--ink);min-width:210px;flex:1 1 210px;max-width:340px}
+#q::placeholder{color:var(--faint)}
+.count{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:auto}
+
+/* files */
+.file{margin-top:34px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:var(--frame);scroll-margin-top:66px}
+h2{scroll-margin-top:66px}
+.fhead{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;
+  flex-wrap:wrap;gap:10px;align-items:baseline}
+.fname{font-family:var(--mono);font-size:14px;font-weight:620;letter-spacing:-.01em}
+.fmeta{font-size:12px;color:var(--faint);font-family:var(--mono)}
+.pips{margin-left:auto;display:flex;gap:5px;align-items:center}
+.pip{font-family:var(--mono);font-size:11px;font-weight:650;padding:2px 8px;border-radius:5px}
+.pip.h{background:var(--hi-bg);color:var(--hi)}
+.pip.m{background:var(--md-bg);color:var(--md)}
+.pip.l{background:var(--lo-bg);color:var(--lo)}
+.rows{display:flex;flex-direction:column}
+.f{display:grid;grid-template-columns:74px 1fr 132px;gap:0 16px;padding:14px 18px 14px 16px;
+  border-top:1px solid var(--line-soft);border-left:3px solid transparent}
+.f:first-child{border-top:none}
+.f.h{border-left-color:var(--hi)} .f.m{border-left-color:var(--md)}
+.f.l{border-left-color:var(--lo-line)}
+.f .id{font-family:var(--mono);font-size:11.5px;font-weight:650;letter-spacing:.02em}
+.f.h .id{color:var(--hi)} .f.m .id{color:var(--md)} .f.l .id{color:var(--lo)}
+.f .tag{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);
+  margin-top:3px;letter-spacing:.05em}
+.f .issue{font-size:14px}
+.f .fix{font-size:13px;color:var(--muted);margin-top:7px;padding-top:7px;
+  border-top:1px dashed var(--line)}
+.f .fix b{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--faint);
+  text-transform:uppercase;font-weight:650;display:block;margin-bottom:2px}
+.f .loc{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right}
+@media (max-width:720px){
+  .f{grid-template-columns:1fr;gap:6px}
+  .f .loc{text-align:left}
+}
+.empty{padding:30px 18px;text-align:center;color:var(--faint);font-size:14px}
+
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--faint)}
+footer a{color:var(--muted)}
+
+@media print{
+  .bar-tools{display:none}
+  .page{max-width:none;padding:0}
+  .file,.pr,.sv,.graphwrap{break-inside:avoid}
+  .f{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<p class="eyebrow">NITRO · Copilot Studio Agent · branch <code>Topics</code></p>
+<h1>Configuration review</h1>
+<p class="lede">Nine topic definitions audited against Copilot Studio best practice and the
+NITRO Solution Design Document. All nine are valid YAML and every dialog reference resolves —
+the defects are in flow logic, variable plumbing, and alignment with the document. None of the
+High findings would be caught by a linter.</p>
+<dl class="facts">
+  <div><dt>Reviewed</dt><dd>2026-08-11</dd></div>
+  <div><dt>Files</dt><dd>9</dd></div>
+  <div><dt>Lines</dt><dd>1,593</dd></div>
+  <div><dt>Findings</dt><dd>111</dd></div>
+  <div><dt>Commit</dt><dd>4b9403e</dd></div>
+</dl>
+</header>
+
+<div class="sum">
+  <div class="sv h"><div class="n">37</div><div class="k">High</div></div>
+  <div class="sv m"><div class="n">53</div><div class="k">Medium</div></div>
+  <div class="sv l"><div class="n">21</div><div class="k">Low</div></div>
+</div>
+<div class="bar">
+  <i class="bh" style="width:33.3%"></i>
+  <i class="bm" style="width:47.7%"></i>
+  <i class="bl" style="width:18.9%"></i>
+</div>
+
+<h2>Fix in order</h2>
+<div class="prio"><div class="pr"><div class="rank">1</div><div><h3>The user&#x27;s description never leaves the first topic.</h3><p><code>Discover</code> writes <code>Global.problemDescription</code>. It <em>declares</em> <code>problemStatementText</code> as an output but never assigns it, so file 1&#x27;s binding at L47 — the only unconditional write to <code>Global.problemStatementText</code> in the agent — always writes blank. Classification, summary, submission and both PMO topics then read that empty variable (CC-2, D-H1). The title is generated from a blank string, the summary shows an empty Description, the readiness reports render nothing where the problem statement should be, and <code>Submit</code>&#x27;s required-field guard can never pass (S-H6). <em>One rename across five files fixes the highest-impact data defect in the agent, and it is the prerequisite for fix 2.</em></p></div></div><div class="pr"><div class="rank">2</div><div><h3>Nothing can be submitted through the agent today.</h3><p><code>Validate Intake Summary Before Submission</code> has no <code>elseActions</code> on <code>branchOnConfirm</code> (V-H1), so answering <em>&quot;Yes, looks good&quot;</em> falls off the end of the topic. The approval flag and the hand-off to Submit are both buried inside the <em>&quot;No&quot;</em> branch. The only path to submission is to say &quot;No&quot; and then successfully rename a field. Even if a user gets there, <code>Submit</code> stores the literal string <code>Now()</code> as the submission timestamp (S-H1), sets a status value that exists in neither the doc nor the app (S-H2), never invokes a workflow, and never tells the user anything happened (S-H3).</p></div></div><div class="pr"><div class="rank">3</div><div><h3>The audit trail required by the NITRO document is not being written.</h3><p>p.4 commits to <em>&quot;every significant action written to an append-only audit trail in Dataverse.&quot;</em> In practice: <code>Initiate</code> calls an audit flow but discards the <code>success</code> result (I-H1); <code>Generate Intake Audit Documentation</code> writes nothing to Dataverse at all and its &quot;package&quot; is a hardcoded paragraph about the agent rather than the request (A-H1, A-H2); and the two correlation IDs are non-unique timestamps that cannot be joined (CC-7). With UAT underway and Q3 2026 go-live, this is the finding most likely to fail a governance check rather than a functional one.</p></div></div></div>
+<div class="warnbox"><strong>⚠ Sequencing warning — do not fix V-H1 before D-H1.</strong> Today the V-H1 dead end is inadvertently acting as a circuit breaker. <code>Submit</code>&#x27;s required-field guard tests <code>Global.problemStatementText</code>, which is always blank, so the repair branch always fires; that branch calls <code>CaptureNeed</code> — which is the <em>full</em> <code>Discover</code> topic — re-running the create-request flow and spawning a duplicate Dataverse record (S-H5), then chaining onward through Classify → Validate → Submit. Closing the V-H1 dead end on its own converts that into an unbounded loop that writes a new intake record on every pass. Land D-H1 (and the S-H5/S-H6 repair rewrite) first, then V-H1.</div>
+
+<h2>Topic call graph</h2>
+<div class="graphwrap">
+<svg class="graph" viewBox="0 0 880 244" role="img"
+     aria-label="Topic call graph: Initiate calls Discover, which calls Classify, which
+     calls Validate. Validate's No-branch calls Submit; its Yes-branch is a dead end.
+     Submit calls the audit package topic, and also calls back into Discover as a repair
+     path, forming a cycle that creates a duplicate Dataverse record.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="ahead"/>
+    </marker>
+    <marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="ahead-warn"/>
+    </marker>
+  </defs>
+
+  <g class="edges">
+    <path d="M112,52 H136"   marker-end="url(#ah)"/>
+    <path d="M252,52 H276"   marker-end="url(#ah)"/>
+    <path d="M384,52 H408"   marker-end="url(#ah)"/>
+    <path d="M516,52 H556"   marker-end="url(#ah)" class="dead"/>
+    <path d="M464,74 V166"   marker-end="url(#ah)"/>
+    <path d="M516,192 H544"  marker-end="url(#ah)"/>
+    <path d="M412,192 H120 V100 H196 V78" marker-end="url(#ahw)" class="warn"/>
+  </g>
+
+  <g class="nodes">
+    <rect x="8"   y="30"  width="104" height="44" rx="6"/>
+    <rect x="140" y="30"  width="112" height="44" rx="6" class="hot"/>
+    <rect x="280" y="30"  width="104" height="44" rx="6"/>
+    <rect x="412" y="30"  width="104" height="44" rx="6"/>
+    <rect x="412" y="170" width="104" height="44" rx="6" class="hot"/>
+    <rect x="548" y="170" width="120" height="44" rx="6"/>
+  </g>
+
+  <g class="lbl">
+    <text x="60"  y="49">Initiate</text><text x="60"  y="63" class="sm">entry point</text>
+    <text x="196" y="49">Discover</text><text x="196" y="63" class="sm">CaptureNeed</text>
+    <text x="332" y="49">Classify</text><text x="332" y="63" class="sm">Untitled</text>
+    <text x="464" y="49">Validate</text><text x="464" y="63" class="sm">Untitled_uOl</text>
+    <text x="464" y="189">Submit</text><text x="464" y="203" class="sm">Untitled_Jsa</text>
+    <text x="608" y="189">Audit package</text><text x="608" y="203" class="sm">writes nothing</text>
+  </g>
+
+  <text x="566" y="49"  class="dead-lbl">✕ &#8220;Yes&#8221; ends here</text>
+  <text x="566" y="63"  class="sm dead-lbl">V-H1</text>
+  <text x="266" y="176" class="warn-lbl">repair path → duplicate Dataverse record</text>
+  <text x="266" y="161" class="sm warn-lbl">S-H5 · S-H6</text>
+</svg>
+</div>
+
+<div class="bar-tools">
+  <button class="chip h" data-sev="High" aria-pressed="true">High 37</button>
+  <button class="chip m" data-sev="Med" aria-pressed="true">Medium 53</button>
+  <button class="chip l" data-sev="Low" aria-pressed="true">Low 21</button>
+  <input id="q" type="search" placeholder="Filter findings…" aria-label="Filter findings">
+  <span class="count" id="count"></span>
+</div>
+
+<section class="file">
+<div class="fhead"><span class="fname">Initiate New Project Request Intake</span>
+<span class="fmeta">47 lines</span><span class="pips"><span class="pip h">2 High</span><span class="pip m">5 Med</span><span class="pip l">1 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="i-h1 high nitro the audit flow&#x27;s `success` output is bound to `global.varsuccess` and then never read. an audit write can fail silently. nitro p.4 requires *every significant action* to be written to the append-only trail; intake start is currently best-effort. l34–37 add a `conditiongroup` on `global.varsuccess` with retry + user-visible failure. see fix below.">
+<div><span class="id">I-H1</span><span class="tag">NITRO</span></div>
+<div><div class="issue">The audit flow&#x27;s <code>success</code> output is bound to <code>Global.VarSuccess</code> and then never read. An audit write can fail silently. NITRO p.4 requires <em>every significant action</em> to be written to the append-only trail; intake start is currently best-effort.</div>
+<div class="fix"><b>Fix</b>Add a <code>ConditionGroup</code> on <code>Global.VarSuccess</code> with retry + user-visible failure. See fix below.</div></div>
+<div class="loc">L34–37</div></div><div class="f h" data-sev="High" data-hay="i-h2 high bp `global.auditcorrelationidtext = text(now())` is not a correlation id. two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined. l18–19 `value: =guid()`">
+<div><span class="id">I-H2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.auditCorrelationIdText = Text(Now())</code> is not a correlation ID. Two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined.</div>
+<div class="fix"><b>Fix</b><code>value: =GUID()</code></div></div>
+<div class="loc">L18–19</div></div><div class="f m" data-sev="Med" data-hay="i-m1 med bp flow inputs use positional names `text`, `text_1` … `text_7`. nothing at the call site says which slot is status, which is email, which is the problem statement. any reordering in the flow silently corrupts every audit row. l23–32 rename the flow&#x27;s inputs to semantic names (`eventname`, `correlationid`, `requestid`, …) and rebind.">
+<div><span class="id">I-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">Flow inputs use positional names <code>text</code>, <code>text_1</code> … <code>text_7</code>. Nothing at the call site says which slot is status, which is email, which is the problem statement. Any reordering in the flow silently corrupts every audit row.</div>
+<div class="fix"><b>Fix</b>Rename the flow&#x27;s inputs to semantic names (<code>eventName</code>, <code>correlationId</code>, <code>requestId</code>, …) and rebind.</div></div>
+<div class="loc">L23–32</div></div><div class="f m" data-sev="Med" data-hay="i-m2 med bp hardcoded literals `&quot;intakestarted&quot;` and `&quot;draft&quot;`, plus a hardcoded `flowid` guid. the guid breaks on alm promotion to uat/prod. l25, l32, l39 move status strings to a shared global; move `flowid` to an environment variable.">
+<div><span class="id">I-M2</span><span class="tag">BP</span></div>
+<div><div class="issue">Hardcoded literals <code>&quot;IntakeStarted&quot;</code> and <code>&quot;Draft&quot;</code>, plus a hardcoded <code>flowId</code> GUID. The GUID breaks on ALM promotion to UAT/Prod.</div>
+<div class="fix"><b>Fix</b>Move status strings to a shared global; move <code>flowId</code> to an environment variable.</div></div>
+<div class="loc">L25, L32, L39</div></div><div class="f m" data-sev="Med" data-hay="i-m3 med bp reads `global.varproblemstatement`, which nothing on this path ever writes. the audit row always records `&quot;(not yet captured)&quot;`. l31 either drop the field or move the audit write to after capture.">
+<div><span class="id">I-M3</span><span class="tag">BP</span></div>
+<div><div class="issue">Reads <code>Global.VarProblemStatement</code>, which nothing on this path ever writes. The audit row always records <code>&quot;(not yet captured)&quot;</code>.</div>
+<div class="fix"><b>Fix</b>Either drop the field or move the audit write to after capture.</div></div>
+<div class="loc">L31</div></div><div class="f m" data-sev="Med" data-hay="i-m4 med bp `begindialog` binds output `problemstatementtext: global.problemstatementtext` from `captureneed` (= file 2). file 2 *declares* `problemstatementtext` in its `outputtype` but never assigns it — it writes `global.problemdescription` instead. the binding is schema-valid and resolves against a real declared output, so nothing errors; it just always writes blank. this is the confirmed root of the d-h1 / cc-2 data loss. l45–47 fix d-h1 in file 2; this binding then works unchanged.">
+<div><span class="id">I-M4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>BeginDialog</code> binds output <code>problemStatementText: Global.problemStatementText</code> from <code>CaptureNeed</code> (= file 2). File 2 <em>declares</em> <code>problemStatementText</code> in its <code>outputType</code> but never assigns it — it writes <code>Global.problemDescription</code> instead. The binding is schema-valid and resolves against a real declared output, so nothing errors; it just always writes blank. This is the confirmed root of the D-H1 / CC-2 data loss.</div>
+<div class="fix"><b>Fix</b>Fix D-H1 in file 2; this binding then works unchanged.</div></div>
+<div class="loc">L45–47</div></div><div class="f m" data-sev="Med" data-hay="i-m5 med bp `intent: {}` — no trigger phrases. see §10 cc-6. l7 add trigger phrases.">
+<div><span class="id">I-M5</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases. See §10 CC-6.</div>
+<div class="fix"><b>Fix</b>Add trigger phrases.</div></div>
+<div class="loc">L7</div></div><div class="f l" data-sev="Low" data-hay="i-l1 low bp no `enddialog`; no `inputtype` / `outputtype` declared, unlike the other topics. l47 add explicit `inputtype: {}` / `outputtype: {}` for consistency.">
+<div><span class="id">I-L1</span><span class="tag">BP</span></div>
+<div><div class="issue">No <code>EndDialog</code>; no <code>inputType</code> / <code>outputType</code> declared, unlike the other topics.</div>
+<div class="fix"><b>Fix</b>Add explicit <code>inputType: {}</code> / <code>outputType: {}</code> for consistency.</div></div>
+<div class="loc">L47</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Discover Business Need and Intake Requirements</span>
+<span class="fmeta">139 lines</span><span class="pips"><span class="pip h">3 High</span><span class="pip m">5 Med</span><span class="pip l">2 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="d-h1 high bp **the captured description is lost at the topic boundary.** this topic writes `global.problemdescription`. its `outputtype` declares `problemstatementtext` — which is never assigned. four downstream topics read `global.problemstatementtext`. the user&#x27;s answer never reaches classification, summary, or submission. l18, l63, l134–139 write to `global.problemstatementtext` throughout. see fix below.">
+<div><span class="id">D-H1</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>The captured description is lost at the topic boundary.</strong> This topic writes <code>Global.problemDescription</code>. Its <code>outputType</code> declares <code>problemStatementText</code> — which is never assigned. Four downstream topics read <code>Global.problemStatementText</code>. The user&#x27;s answer never reaches classification, summary, or submission.</div>
+<div class="fix"><b>Fix</b>Write to <code>Global.problemStatementText</code> throughout. See fix below.</div></div>
+<div class="loc">L18, L63, L134–139</div></div><div class="f h" data-sev="High" data-hay="d-h2 high bp `dialog: nod_nitrointakeagent.topic.untitled` — placeholder topic id as the success hand-off. l126 rename the topic id in copilot studio, or reference `topic.classifyrequesttype`.">
+<div><span class="id">D-H2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>dialog: nod_NITROIntakeAgent.topic.Untitled</code> — placeholder topic ID as the success hand-off.</div>
+<div class="fix"><b>Fix</b>Rename the topic ID in Copilot Studio, or reference <code>topic.ClassifyRequestType</code>.</div></div>
+<div class="loc">L126</div></div><div class="f h" data-sev="High" data-hay="d-h3 high bp the probe counter is dead logic. `global.needprobecount` is set to `0` at l44, then tested `&lt; 1` at l50 — always true. worse, the re-prompt at l57–69 overwrites `problemdescription` and is never re-validated, so a second short answer passes straight through. the guard achieves nothing. l40–69 remove the counter, or loop with re-validation. see fix below.">
+<div><span class="id">D-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">The probe counter is dead logic. <code>Global.NeedProbeCount</code> is set to <code>0</code> at L44, then tested <code>&lt; 1</code> at L50 — always true. Worse, the re-prompt at L57–69 overwrites <code>problemDescription</code> and is never re-validated, so a second short answer passes straight through. The guard achieves nothing.</div>
+<div class="fix"><b>Fix</b>Remove the counter, or loop with re-validation. See fix below.</div></div>
+<div class="loc">L40–69</div></div><div class="f m" data-sev="Med" data-hay="d-m1 med bp `gotoaction` back to `question_rytlpl` on a blank answer has no retry ceiling — an unbounded loop with no escape. l30–38 add a counter and an escalation path, mirroring the pattern already used at l94–122.">
+<div><span class="id">D-M1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>GotoAction</code> back to <code>question_rYtlPL</code> on a blank answer has no retry ceiling — an unbounded loop with no escape.</div>
+<div class="fix"><b>Fix</b>Add a counter and an escalation path, mirroring the pattern already used at L94–122.</div></div>
+<div class="loc">L30–38</div></div><div class="f m" data-sev="Med" data-hay="d-m2 med bp three power fx idioms for the same concept in one file: `isblank(...)` (l34), `= blank()` (l98, l114), `and` (l50) vs `&amp;&amp;` (l98). l34, l50, l98, l114 standardise on `isblank()` and the named operators `and` / `or`.">
+<div><span class="id">D-M2</span><span class="tag">BP</span></div>
+<div><div class="issue">Three Power Fx idioms for the same concept in one file: <code>IsBlank(...)</code> (L34), <code>= Blank()</code> (L98, L114), <code>And</code> (L50) vs <code>&amp;&amp;</code> (L98).</div>
+<div class="fix"><b>Fix</b>Standardise on <code>IsBlank()</code> and the named operators <code>And</code> / <code>Or</code>.</div></div>
+<div class="loc">L34, L50, L98, L114</div></div><div class="f m" data-sev="Med" data-hay="d-m3 med bp `inputtype.problemstatementtext` is declared but never read in the topic body. l128–132 remove, or consume it to support resuming a draft.">
+<div><span class="id">D-M3</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>inputType.problemStatementText</code> is declared but never read in the topic body.</div>
+<div class="fix"><b>Fix</b>Remove, or consume it to support resuming a draft.</div></div>
+<div class="loc">L128–132</div></div><div class="f m" data-sev="Med" data-hay="d-m4 med bp hardcoded `flowid: c3d4732b-...`. l92 move to an environment variable.">
+<div><span class="id">D-M4</span><span class="tag">BP</span></div>
+<div><div class="issue">Hardcoded <code>flowId: c3d4732b-...</code>.</div>
+<div class="fix"><b>Fix</b>Move to an environment variable.</div></div>
+<div class="loc">L92</div></div><div class="f m" data-sev="Med" data-hay="d-m5 med bp `intent: {}` — no trigger phrases. l7 see §10 cc-6.">
+<div><span class="id">D-M5</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases.</div>
+<div class="fix"><b>Fix</b>See §10 CC-6.</div></div>
+<div class="loc">L7</div></div><div class="f l" data-sev="Low" data-hay="d-l1 low bp `allowlatencymessage: false` on a flow that writes to dataverse. if the write is slow the user sees nothing at all. l79–80 set to `true`.">
+<div><span class="id">D-L1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>allowLatencyMessage: false</code> on a flow that writes to Dataverse. If the write is slow the user sees nothing at all.</div>
+<div class="fix"><b>Fix</b>Set to <code>true</code>.</div></div>
+<div class="loc">L79–80</div></div><div class="f l" data-sev="Low" data-hay="d-l2 low nitro `sensitivitylevel: none` on free-text prompts that invite systems, sponsors, deadlines, and revenue detail. the nitro document is marked confidential and p.5 commits to data staying in-tenant. l28, l68 raise to an appropriate sensitivity level so the value is masked in transcripts and telemetry.">
+<div><span class="id">D-L2</span><span class="tag">NITRO</span></div>
+<div><div class="issue"><code>sensitivityLevel: None</code> on free-text prompts that invite systems, sponsors, deadlines, and revenue detail. The NITRO document is marked CONFIDENTIAL and p.5 commits to data staying in-tenant.</div>
+<div class="fix"><b>Fix</b>Raise to an appropriate sensitivity level so the value is masked in transcripts and telemetry.</div></div>
+<div class="loc">L28, L68</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Clarify Request Type and Governance Attributes</span>
+<span class="fmeta">111 lines</span><span class="pips"><span class="pip h">4 High</span><span class="pip m">4 Med</span><span class="pip l">2 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="c-h1 high nitro **the nitro governance gate is not implemented.** p.3 specifies a five-question gate producing `just do it` / `pmo triage` / `steering committee`. this topic asks eight *different* free-text questions and never derives a classification. nothing downstream can route by governance path, and the power apps side (`&quot;pmo triage&quot;` ×12) expects one. whole topic add the five gate questions as closed lists and derive the outcome. see fix below.">
+<div><span class="id">C-H1</span><span class="tag">NITRO</span></div>
+<div><div class="issue"><strong>The NITRO governance gate is not implemented.</strong> p.3 specifies a five-question gate producing <code>Just Do It</code> / <code>PMO Triage</code> / <code>Steering Committee</code>. This topic asks eight <em>different</em> free-text questions and never derives a classification. Nothing downstream can route by governance path, and the Power Apps side (<code>&quot;PMO Triage&quot;</code> ×12) expects one.</div>
+<div class="fix"><b>Fix</b>Add the five gate questions as closed lists and derive the outcome. See fix below.</div></div>
+<div class="loc">whole topic</div></div><div class="f h" data-sev="High" data-hay="c-h2 high bp filename says **&quot;clarify&quot;**, `modeldisplayname` says **&quot;classify&quot;**. two different names for one topic makes it unsearchable and ambiguous in review. l2 vs filename pick one — &quot;classify&quot; matches the content and the doc&#x27;s language — and rename both.">
+<div><span class="id">C-H2</span><span class="tag">BP</span></div>
+<div><div class="issue">Filename says <strong>&quot;Clarify&quot;</strong>, <code>modelDisplayName</code> says <strong>&quot;Classify&quot;</strong>. Two different names for one topic makes it unsearchable and ambiguous in review.</div>
+<div class="fix"><b>Fix</b>Pick one — &quot;Classify&quot; matches the content and the doc&#x27;s language — and rename both.</div></div>
+<div class="loc">L2 vs filename</div></div><div class="f h" data-sev="High" data-hay="c-h3 high bp reads `global.problemstatementtext` at l12, which no topic writes (see d-h1). the generated title is derived from a blank string, so every request gets a meaningless title. l12 fixed by d-h1.">
+<div><span class="id">C-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">Reads <code>Global.problemStatementText</code> at L12, which no topic writes (see D-H1). The generated title is derived from a blank string, so every request gets a meaningless title.</div>
+<div class="fix"><b>Fix</b>Fixed by D-H1.</div></div>
+<div class="loc">L12</div></div><div class="f h" data-sev="High" data-hay="c-h4 high bp `dialog: nod_nitrointakeagent.topic.untitled_uol` — placeholder topic id. l108 rename the topic id.">
+<div><span class="id">C-H4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>dialog: nod_NITROIntakeAgent.topic.Untitled_uOl</code> — placeholder topic ID.</div>
+<div class="fix"><b>Fix</b>Rename the topic ID.</div></div>
+<div class="loc">L108</div></div><div class="f m" data-sev="Med" data-hay="c-m1 med bp `searchandsummarizecontent` is used as a general text generator with no knowledge source attached. that node is for grounded search over knowledge; using it for title generation is unsupported and returns blank when no source matches. there is also no fallback if `varrequesttitle` comes back empty. l9–12 use a generative prompt action, and guard the result. see fix below.">
+<div><span class="id">C-M1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>SearchAndSummarizeContent</code> is used as a general text generator with no knowledge source attached. That node is for grounded search over knowledge; using it for title generation is unsupported and returns blank when no source matches. There is also no fallback if <code>VarRequestTitle</code> comes back empty.</div>
+<div class="fix"><b>Fix</b>Use a generative prompt action, and guard the result. See fix below.</div></div>
+<div class="loc">L9–12</div></div><div class="f m" data-sev="Med" data-hay="c-m2 med bp all eight questions use `stringprebuiltentity`. category, deadline and revenue impact are all closed-domain in the app and the doc, but here they are free text — so no downstream logic can branch on them deterministically. l18–104 convert category, deadline band and revenue impact to `closedlistentity`.">
+<div><span class="id">C-M2</span><span class="tag">BP</span></div>
+<div><div class="issue">All eight questions use <code>StringPrebuiltEntity</code>. Category, deadline and revenue impact are all closed-domain in the app and the doc, but here they are free text — so no downstream logic can branch on them deterministically.</div>
+<div class="fix"><b>Fix</b>Convert category, deadline band and revenue impact to <code>ClosedListEntity</code>.</div></div>
+<div class="loc">L18–104</div></div><div class="f m" data-sev="Med" data-hay="c-m3 med bp no validation or blank handling on any of the eight answers, and no confirmation. a user can answer &quot;idk&quot; to all eight and proceed. l18–104 add `isblank` guards on the fields that gate submission (`varprojectcategory` at minimum, per `submit:28`).">
+<div><span class="id">C-M3</span><span class="tag">BP</span></div>
+<div><div class="issue">No validation or blank handling on any of the eight answers, and no confirmation. A user can answer &quot;idk&quot; to all eight and proceed.</div>
+<div class="fix"><b>Fix</b>Add <code>IsBlank</code> guards on the fields that gate submission (<code>VarProjectCategory</code> at minimum, per <code>Submit:28</code>).</div></div>
+<div class="loc">L18–104</div></div><div class="f m" data-sev="Med" data-hay="c-m4 med bp `intent: {}` — no trigger phrases. l7 see §10 cc-6.">
+<div><span class="id">C-M4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases.</div>
+<div class="fix"><b>Fix</b>See §10 CC-6.</div></div>
+<div class="loc">L7</div></div><div class="f l" data-sev="Low" data-hay="c-l1 low bp eight near-identical `question` blocks, 87 lines of copy-paste. l18–104 acceptable in copilot studio, but consider a question-loop over a collection if the list grows.">
+<div><span class="id">C-L1</span><span class="tag">BP</span></div>
+<div><div class="issue">Eight near-identical <code>Question</code> blocks, 87 lines of copy-paste.</div>
+<div class="fix"><b>Fix</b>Acceptable in Copilot Studio, but consider a question-loop over a collection if the list grows.</div></div>
+<div class="loc">L18–104</div></div><div class="f l" data-sev="Low" data-hay="c-l2 low bp `inputtype: {}` / `outputtype: {}` are empty although the topic produces nine globals consumed by three other topics. the contract is invisible. l110–111 declare the outputs.">
+<div><span class="id">C-L2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>inputType: {}</code> / <code>outputType: {}</code> are empty although the topic produces nine globals consumed by three other topics. The contract is invisible.</div>
+<div class="fix"><b>Fix</b>Declare the outputs.</div></div>
+<div class="loc">L110–111</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Validate Intake Summary Before Submission</span>
+<span class="fmeta">262 lines</span><span class="pips"><span class="pip h">4 High</span><span class="pip m">5 Med</span><span class="pip l">2 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="v-h1 high bp **answering &quot;yes, looks good&quot; is a dead end.** `branchonconfirm` has a single condition for `no` and **no `elseactions`**. the `yes` path falls off the end of the topic. `global.varsummaryapproved = true` and the hand-off to submit are both nested inside the *no* branch (l251–259), so the only route to submission is to say &quot;no&quot; and then successfully change a field. the happy path cannot submit a request. l52–56, l251–259 add an `elseactions` approval branch. see fix below.">
+<div><span class="id">V-H1</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>Answering &quot;Yes, looks good&quot; is a dead end.</strong> <code>branchOnConfirm</code> has a single condition for <code>No</code> and <strong>no <code>elseActions</code></strong>. The <code>Yes</code> path falls off the end of the topic. <code>Global.VarSummaryApproved = true</code> and the hand-off to Submit are both nested inside the <em>No</em> branch (L251–259), so the only route to submission is to say &quot;No&quot; and then successfully change a field. The happy path cannot submit a request.</div>
+<div class="fix"><b>Fix</b>Add an <code>elseActions</code> approval branch. See fix below.</div></div>
+<div class="loc">L52–56, L251–259</div></div><div class="f h" data-sev="High" data-hay="v-h2 high bp field matching uses ordered substring tests. `cond_description` (l102) matches on `&quot;need&quot;` and is evaluated **second**. the natural answer *&quot;i need to change the deadline&quot;* matches it first and silently overwrites the problem statement with the new deadline text. similar collisions: `&quot;date&quot;` (l167) matches &quot;update&quot;; `&quot;cost&quot;` (l180) matches &quot;cost centre&quot;. l101–102, l167, l180 replace substring matching with a closed list. see fix below.">
+<div><span class="id">V-H2</span><span class="tag">BP</span></div>
+<div><div class="issue">Field matching uses ordered substring tests. <code>cond_description</code> (L102) matches on <code>&quot;need&quot;</code> and is evaluated <strong>second</strong>. The natural answer <em>&quot;I need to change the deadline&quot;</em> matches it first and silently overwrites the problem statement with the new deadline text. Similar collisions: <code>&quot;date&quot;</code> (L167) matches &quot;update&quot;; <code>&quot;cost&quot;</code> (L180) matches &quot;cost centre&quot;.</div>
+<div class="fix"><b>Fix</b>Replace substring matching with a closed list. See fix below.</div></div>
+<div class="loc">L101–102, L167, L180</div></div><div class="f h" data-sev="High" data-hay="v-h3 high bp after one successful field update the topic goes straight to submit (l257–259). the summary is never redisplayed and no second correction is possible. a user with two mistakes cannot fix both. l251–259 loop back to `showsummary` after each update.">
+<div><span class="id">V-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">After one successful field update the topic goes straight to Submit (L257–259). The summary is never redisplayed and no second correction is possible. A user with two mistakes cannot fix both.</div>
+<div class="fix"><b>Fix</b>Loop back to <code>showSummary</code> after each update.</div></div>
+<div class="loc">L251–259</div></div><div class="f h" data-sev="High" data-hay="v-h4 high bp the escalation message promises *&quot;let me connect you with the pmo team so they can help directly — they&#x27;ll follow up on your request shortly&quot;* and then simply calls `enddialog`. there is no transfer, no notification flow, no ticket. the user is told help is coming when nothing has been triggered. l244–249 either invoke a real notification flow, or change the copy to state what actually happens. see fix below.">
+<div><span class="id">V-H4</span><span class="tag">BP</span></div>
+<div><div class="issue">The escalation message promises <em>&quot;Let me connect you with the PMO team so they can help directly — they&#x27;ll follow up on your request shortly&quot;</em> and then simply calls <code>EndDialog</code>. There is no transfer, no notification flow, no ticket. The user is told help is coming when nothing has been triggered.</div>
+<div class="fix"><b>Fix</b>Either invoke a real notification flow, or change the copy to state what actually happens. See fix below.</div></div>
+<div class="loc">L244–249</div></div><div class="f m" data-sev="Med" data-hay="v-m1 med bp placeholder topic ids in the choice comparison (`untitled_uol`, l56) and the hand-off target (`untitled_jsa`, l259). l56, l259 rename topic ids; the l56 comparison must be updated in lockstep or the condition silently stops matching.">
+<div><span class="id">V-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">Placeholder topic IDs in the choice comparison (<code>Untitled_uOl</code>, L56) and the hand-off target (<code>Untitled_Jsa</code>, L259).</div>
+<div class="fix"><b>Fix</b>Rename topic IDs; the L56 comparison must be updated in lockstep or the condition silently stops matching.</div></div>
+<div class="loc">L56, L259</div></div><div class="f m" data-sev="Med" data-hay="v-m2 med bp the summary renders `{global.problemstatementtext}` (l21), never populated — see d-h1. &quot;description&quot; is always blank in the review the user is asked to approve. l21 fixed by d-h1.">
+<div><span class="id">V-M2</span><span class="tag">BP</span></div>
+<div><div class="issue">The summary renders <code>{Global.problemStatementText}</code> (L21), never populated — see D-H1. &quot;Description&quot; is always blank in the review the user is asked to approve.</div>
+<div class="fix"><b>Fix</b>Fixed by D-H1.</div></div>
+<div class="loc">L21</div></div><div class="f m" data-sev="Med" data-hay="v-m3 med nitro the summary omits the governance classification. per nitro p.3 the classification is *&quot;shown to the requestor before they proceed&quot;*. it is not shown here, and c-h1 means it is never computed. l17–29 add the classification line once c-h1 lands.">
+<div><span class="id">V-M3</span><span class="tag">NITRO</span></div>
+<div><div class="issue">The summary omits the governance classification. Per NITRO p.3 the classification is <em>&quot;shown to the requestor before they proceed&quot;</em>. It is not shown here, and C-H1 means it is never computed.</div>
+<div class="fix"><b>Fix</b>Add the classification line once C-H1 lands.</div></div>
+<div class="loc">L17–29</div></div><div class="f m" data-sev="Med" data-hay="v-m4 med bp no blank handling in the summary — unanswered fields render as bare labels with nothing after them. l17–29 wrap each in `coalesce(..., &quot;(not provided)&quot;)`.">
+<div><span class="id">V-M4</span><span class="tag">BP</span></div>
+<div><div class="issue">No blank handling in the summary — unanswered fields render as bare labels with nothing after them.</div>
+<div class="fix"><b>Fix</b>Wrap each in <code>Coalesce(..., &quot;(not provided)&quot;)</code>.</div></div>
+<div class="loc">L17–29</div></div><div class="f m" data-sev="Med" data-hay="v-m5 med bp `topic.varfieldtochange` is free text where a closed list of the ten summary fields is available. l63–67 see v-h2 fix.">
+<div><span class="id">V-M5</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Topic.VarFieldToChange</code> is free text where a closed list of the ten summary fields is available.</div>
+<div class="fix"><b>Fix</b>See V-H2 fix.</div></div>
+<div class="loc">L63–67</div></div><div class="f l" data-sev="Low" data-hay="v-l1 low bp `global.varsummaryapproved` is never reset on entry. if the user re-enters the topic after a prior approval, the stale `true` persists into `submit`. l252–255 set to `false` at the top of the topic.">
+<div><span class="id">V-L1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.VarSummaryApproved</code> is never reset on entry. If the user re-enters the topic after a prior approval, the stale <code>true</code> persists into <code>Submit</code>.</div>
+<div class="fix"><b>Fix</b>Set to <code>false</code> at the top of the topic.</div></div>
+<div class="loc">L252–255</div></div><div class="f l" data-sev="Low" data-hay="v-l2 low bp ten duplicated `setvariable` + `markmatched` pairs, 129 lines. l88–216 collapsed by the v-h2 fix.">
+<div><span class="id">V-L2</span><span class="tag">BP</span></div>
+<div><div class="issue">Ten duplicated <code>SetVariable</code> + <code>markMatched</code> pairs, 129 lines.</div>
+<div class="fix"><b>Fix</b>Collapsed by the V-H2 fix.</div></div>
+<div class="loc">L88–216</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Submit Intake Request for Workflow Processing</span>
+<span class="fmeta">57 lines</span><span class="pips"><span class="pip h">6 High</span><span class="pip m">4 Med</span><span class="pip l">2 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="s-h1 high bp `value: now()` has no `=` prefix, so it is a **literal string**, not a function call. `global.varsubmissiontimestamp` stores the seven characters `now()`. any downstream date maths or dataverse write of this value fails. l21–22 `value: =now()`">
+<div><span class="id">S-H1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>value: Now()</code> has no <code>=</code> prefix, so it is a <strong>literal string</strong>, not a function call. <code>Global.varSubmissionTimestamp</code> stores the seven characters <code>Now()</code>. Any downstream date maths or Dataverse write of this value fails.</div>
+<div class="fix"><b>Fix</b><code>value: =Now()</code></div></div>
+<div class="loc">L21–22</div></div><div class="f h" data-sev="High" data-hay="s-h2 high nitro status is set to `&quot;under pmo review&quot;`. that value appears nowhere in the nitro doc or the app. the doc (p.4) and the power apps source both use `pmo review` (`nod_pr_status_choice.&#x27;pmo review&#x27;`). worse, p.4 sequences submission as `submitted` first, with `pmo review` reached only after the pmo manager triages — this topic skips a lifecycle stage. l18–19 `value: &quot;submitted&quot;` and let pmo triage advance it. see fix below.">
+<div><span class="id">S-H2</span><span class="tag">NITRO</span></div>
+<div><div class="issue">Status is set to <code>&quot;Under PMO Review&quot;</code>. That value appears nowhere in the NITRO doc or the app. The doc (p.4) and the Power Apps source both use <code>PMO Review</code> (<code>nod_pr_status_choice.&#x27;PMO Review&#x27;</code>). Worse, p.4 sequences submission as <code>Submitted</code> first, with <code>PMO Review</code> reached only after the PMO Manager triages — this topic skips a lifecycle stage.</div>
+<div class="fix"><b>Fix</b><code>value: &quot;Submitted&quot;</code> and let PMO triage advance it. See fix below.</div></div>
+<div class="loc">L18–19</div></div><div class="f h" data-sev="High" data-hay="s-h3 high bp the `modeldescription` promises to *&quot;invoke workflow processing, handle success or failure responses, and communicate the outcome to the user.&quot;* none of that exists: no `invokeflowaction`, no success/failure branch, no confirmation message. on the happy path the user is told nothing at all. whole topic add the flow invoke and outcome handling. see fix below.">
+<div><span class="id">S-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">The <code>modelDescription</code> promises to <em>&quot;invoke workflow processing, handle success or failure responses, and communicate the outcome to the user.&quot;</em> None of that exists: no <code>InvokeFlowAction</code>, no success/failure branch, no confirmation message. On the happy path the user is told nothing at all.</div>
+<div class="fix"><b>Fix</b>Add the flow invoke and outcome handling. See fix below.</div></div>
+<div class="loc">whole topic</div></div><div class="f h" data-sev="High" data-hay="s-h4 high bp the missing-information branch sends a message, calls `captureneed`, and then **ends**. it never returns to the submission check, so a user who fills the gap still has to restart. l28–40 `gotoaction` back to `conditiongroup_awafsy` after capture.">
+<div><span class="id">S-H4</span><span class="tag">BP</span></div>
+<div><div class="issue">The missing-information branch sends a message, calls <code>CaptureNeed</code>, and then <strong>ends</strong>. It never returns to the submission check, so a user who fills the gap still has to restart.</div>
+<div class="fix"><b>Fix</b><code>GotoAction</code> back to <code>conditionGroup_AWafsy</code> after capture.</div></div>
+<div class="loc">L28–40</div></div><div class="f h" data-sev="High" data-hay="s-h5 high bp **the repair path creates a duplicate dataverse request.** `captureneed` is `discover business need and intake requirements` (file 2), a full discovery topic — not a targeted field-repair dialog. every entry into it unconditionally runs the create-request flow at file 2 l77–92, whose output `newrequestid` overwrites `global.varprojectintakerequestid`. so a submission missing one field spawns a second intake record and the original request id is lost. file 2 then hands off to classify (its l126), re-asking all eight classification questions. l34–40 do not reuse the discovery topic for repair. see fix below.">
+<div><span class="id">S-H5</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>The repair path creates a duplicate Dataverse request.</strong> <code>CaptureNeed</code> is <code>Discover Business Need and Intake Requirements</code> (file 2), a full discovery topic — not a targeted field-repair dialog. Every entry into it unconditionally runs the create-request flow at file 2 L77–92, whose output <code>newrequestid</code> overwrites <code>Global.VarProjectIntakeRequestId</code>. So a submission missing one field spawns a second intake record and the original request ID is lost. File 2 then hands off to Classify (its L126), re-asking all eight classification questions.</div>
+<div class="fix"><b>Fix</b>Do not reuse the discovery topic for repair. See fix below.</div></div>
+<div class="loc">L34–40</div></div><div class="f h" data-sev="High" data-hay="s-h6 high bp **the required-field guard can never be satisfied.** it tests `isblank(global.problemstatementtext)`, which is blank on every normal path (d-h1) — so the repair branch is *always* taken. the repair then binds its result to `topic.problemstatementtext` (s-m1), a different scope, leaving the global still blank. the condition is structurally unsatisfiable: no number of repair cycles can make it false. l28, l40 fix d-h1, and bind to `global.problemstatementtext`. see fix below.">
+<div><span class="id">S-H6</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>The required-field guard can never be satisfied.</strong> It tests <code>IsBlank(Global.problemStatementText)</code>, which is blank on every normal path (D-H1) — so the repair branch is <em>always</em> taken. The repair then binds its result to <code>Topic.problemStatementText</code> (S-M1), a different scope, leaving the global still blank. The condition is structurally unsatisfiable: no number of repair cycles can make it false.</div>
+<div class="fix"><b>Fix</b>Fix D-H1, and bind to <code>Global.problemStatementText</code>. See fix below.</div></div>
+<div class="loc">L28, L40</div></div><div class="f m" data-sev="Med" data-hay="s-m1 med bp output binds to `topic.problemstatementtext` — the only use of `topic.` scope for this value anywhere in the agent, and it is not declared in `inputtype`/`outputtype`. l40 bind to `global.problemstatementtext`.">
+<div><span class="id">S-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">Output binds to <code>Topic.problemStatementText</code> — the only use of <code>Topic.</code> scope for this value anywhere in the agent, and it is not declared in <code>inputType</code>/<code>outputType</code>.</div>
+<div class="fix"><b>Fix</b>Bind to <code>Global.problemStatementText</code>.</div></div>
+<div class="loc">L40</div></div><div class="f m" data-sev="Med" data-hay="s-m2 med nitro status is written to a copilot studio global only. the app stores it in the dataverse choice column `&#x27;project intake status&#x27;`. nothing here persists — the status change is invisible to the pmo queue. l18–19 patch dataverse via flow, not just a global.">
+<div><span class="id">S-M2</span><span class="tag">NITRO</span></div>
+<div><div class="issue">Status is written to a Copilot Studio global only. The app stores it in the Dataverse choice column <code>&#x27;Project Intake Status&#x27;</code>. Nothing here persists — the status change is invisible to the PMO Queue.</div>
+<div class="fix"><b>Fix</b>Patch Dataverse via flow, not just a global.</div></div>
+<div class="loc">L18–19</div></div><div class="f m" data-sev="Med" data-hay="s-m3 med bp `global.varsubmissiontimestamp` uses a lowercase `var` prefix, unlike the `var`/bare conventions elsewhere, and is never read by any topic. l21–22 rename or remove.">
+<div><span class="id">S-M3</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.varSubmissionTimestamp</code> uses a lowercase <code>var</code> prefix, unlike the <code>Var</code>/bare conventions elsewhere, and is never read by any topic.</div>
+<div class="fix"><b>Fix</b>Rename or remove.</div></div>
+<div class="loc">L21–22</div></div><div class="f m" data-sev="Med" data-hay="s-m4 med bp `intent: {}` — no trigger phrases. l7 see §10 cc-6.">
+<div><span class="id">S-M4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases.</div>
+<div class="fix"><b>Fix</b>See §10 CC-6.</div></div>
+<div class="loc">L7</div></div><div class="f l" data-sev="Low" data-hay="s-l1 low bp `=global.varsummaryapproved = true` — redundant comparison. l13 `=global.varsummaryapproved`">
+<div><span class="id">S-L1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>=Global.VarSummaryApproved = true</code> — redundant comparison.</div>
+<div class="fix"><b>Fix</b><code>=Global.VarSummaryApproved</code></div></div>
+<div class="loc">L13</div></div><div class="f l" data-sev="Low" data-hay="s-l2 low bp `dialog: nod_nitrointakeagent.topic.untitled_uol` — placeholder id. l54 rename the topic id.">
+<div><span class="id">S-L2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>dialog: nod_NITROIntakeAgent.topic.Untitled_uOl</code> — placeholder ID.</div>
+<div class="fix"><b>Fix</b>Rename the topic ID.</div></div>
+<div class="loc">L54</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Generate Intake Audit Documentation</span>
+<span class="fmeta">23 lines</span><span class="pips"><span class="pip h">3 High</span><span class="pip m">6 Med</span><span class="pip l">2 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="a-h1 high nitro **no audit record is written.** there is no `invokeflowaction`, no connector call, no dataverse write — the topic sets one in-memory variable and ends. this is the topic `submit` hands off to for the audit trail, so nitro p.4&#x27;s *&quot;every significant action is written to an append-only audit trail in dataverse&quot;* is unmet on the submission path. whole file add a dataverse write. see fix below.">
+<div><span class="id">A-H1</span><span class="tag">NITRO</span></div>
+<div><div class="issue"><strong>No audit record is written.</strong> There is no <code>InvokeFlowAction</code>, no connector call, no Dataverse write — the topic sets one in-memory variable and ends. This is the topic <code>Submit</code> hands off to for the audit trail, so NITRO p.4&#x27;s <em>&quot;every significant action is written to an append-only audit trail in Dataverse&quot;</em> is unmet on the submission path.</div>
+<div class="fix"><b>Fix</b>Add a Dataverse write. See fix below.</div></div>
+<div class="loc">whole file</div></div><div class="f h" data-sev="High" data-hay="a-h2 high bp the &quot;audit package&quot; contains **no request data**. it is a hardcoded paragraph describing the agent itself — its name, purpose, child agents, review areas. no title, problem statement, sponsor, category, status, requester or correlation id. it is not traceability evidence for any request. l16 build from request variables. see fix below.">
+<div><span class="id">A-H2</span><span class="tag">BP</span></div>
+<div><div class="issue">The &quot;audit package&quot; contains <strong>no request data</strong>. It is a hardcoded paragraph describing the agent itself — its name, purpose, child agents, review areas. No title, problem statement, sponsor, category, status, requester or correlation ID. It is not traceability evidence for any request.</div>
+<div class="fix"><b>Fix</b>Build from request variables. See fix below.</div></div>
+<div class="loc">L16</div></div><div class="f h" data-sev="High" data-hay="a-h3 high bp `{system.currenttime}` sits inside a plain quoted string with no `=` prefix, so nothing is interpolated — the literal text `{system.currenttime}` is stored as the &quot;review date&quot;. separately, `system.currenttime` is not a documented copilot studio system variable; the correct call is `now()`. l16 `&amp; text(now(), &quot;yyyy-mm-dd hh:mm&quot;) &amp;` inside an `=` expression.">
+<div><span class="id">A-H3</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>{System.CurrentTime}</code> sits inside a plain quoted string with no <code>=</code> prefix, so nothing is interpolated — the literal text <code>{System.CurrentTime}</code> is stored as the &quot;Review Date&quot;. Separately, <code>System.CurrentTime</code> is not a documented Copilot Studio system variable; the correct call is <code>Now()</code>.</div>
+<div class="fix"><b>Fix</b><code>&amp; Text(Now(), &quot;yyyy-mm-dd hh:mm&quot;) &amp;</code> inside an <code>=</code> expression.</div></div>
+<div class="loc">L16</div></div><div class="f m" data-sev="Med" data-hay="a-m1 med bp the user is told *&quot;submitting nitro audit package to agent auditor&quot;* — a statement that is false (nothing is submitted) and that exposes internal agent architecture to a requestor. l20 remove, or replace with a neutral confirmation once a-h1 is fixed.">
+<div><span class="id">A-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">The user is told <em>&quot;Submitting NITRO audit package to Agent Auditor&quot;</em> — a statement that is false (nothing is submitted) and that exposes internal agent architecture to a requestor.</div>
+<div class="fix"><b>Fix</b>Remove, or replace with a neutral confirmation once A-H1 is fixed.</div></div>
+<div class="loc">L20</div></div><div class="f m" data-sev="Med" data-hay="a-m2 med bp `global.nitroauditpackage` is written and never read by any topic in the agent (verified across all 9 files). l15 consume it in the audit write, or drop the variable.">
+<div><span class="id">A-M2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.NITROAuditPackage</code> is written and never read by any topic in the agent (verified across all 9 files).</div>
+<div class="fix"><b>Fix</b>Consume it in the audit write, or drop the variable.</div></div>
+<div class="loc">L15</div></div><div class="f m" data-sev="Med" data-hay="a-m3 med nitro no correlation-id linkage. neither `global.auditcorrelationidtext` (set in `initiate`) nor `global.auditcorrelationid` (set in the email topic) is referenced, so this package cannot be joined to the audit rows those topics create. l13–16 include the correlation id. see fix below.">
+<div><span class="id">A-M3</span><span class="tag">NITRO</span></div>
+<div><div class="issue">No correlation-ID linkage. Neither <code>Global.auditCorrelationIdText</code> (set in <code>Initiate</code>) nor <code>Global.AuditCorrelationId</code> (set in the email topic) is referenced, so this package cannot be joined to the audit rows those topics create.</div>
+<div class="fix"><b>Fix</b>Include the correlation ID. See fix below.</div></div>
+<div class="loc">L13–16</div></div><div class="f m" data-sev="Med" data-hay="a-m4 med bp references an *&quot;agent auditor&quot;* child agent and *&quot;child agents:&quot;* in the payload. no such agent, topic, or connector exists anywhere in the branch. l16 remove the claim, or wire up the child agent.">
+<div><span class="id">A-M4</span><span class="tag">BP</span></div>
+<div><div class="issue">References an <em>&quot;Agent Auditor&quot;</em> child agent and <em>&quot;Child Agents:&quot;</em> in the payload. No such agent, topic, or connector exists anywhere in the branch.</div>
+<div class="fix"><b>Fix</b>Remove the claim, or wire up the child agent.</div></div>
+<div class="loc">L16</div></div><div class="f m" data-sev="Med" data-hay="a-m5 med bp `global.nitroauditpackage` uses neither the `var` prefix nor the bare camelcase used elsewhere — a fourth naming convention. see §10 cc-2. l15 `global.varauditpackage`.">
+<div><span class="id">A-M5</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.NITROAuditPackage</code> uses neither the <code>Var</code> prefix nor the bare camelCase used elsewhere — a fourth naming convention. See §10 CC-2.</div>
+<div class="fix"><b>Fix</b><code>Global.VarAuditPackage</code>.</div></div>
+<div class="loc">L15</div></div><div class="f m" data-sev="Med" data-hay="a-m6 med bp `intent: {}` — no trigger phrases. l7 see §10 cc-6.">
+<div><span class="id">A-M6</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases.</div>
+<div class="fix"><b>Fix</b>See §10 CC-6.</div></div>
+<div class="loc">L7</div></div><div class="f l" data-sev="Low" data-hay="a-l1 low bp `inputtype: {}` — the topic accepts no request identifier, so it cannot target a specific request and is not reusable across the pmo review or email-intake paths. l22–23 accept `requestid` as input.">
+<div><span class="id">A-L1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>inputType: {}</code> — the topic accepts no request identifier, so it cannot target a specific request and is not reusable across the PMO review or email-intake paths.</div>
+<div class="fix"><b>Fix</b>Accept <code>requestId</code> as input.</div></div>
+<div class="loc">L22–23</div></div><div class="f l" data-sev="Low" data-hay="a-l2 low bp the payload is a single 600-character line using double spaces as pseudo-formatting. unreadable in diffs and unmaintainable. l16 use a yaml block scalar.">
+<div><span class="id">A-L2</span><span class="tag">BP</span></div>
+<div><div class="issue">The payload is a single 600-character line using double spaces as pseudo-formatting. Unreadable in diffs and unmaintainable.</div>
+<div class="fix"><b>Fix</b>Use a YAML block scalar.</div></div>
+<div class="loc">L16</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Analyze Business Impact and Request Readiness</span>
+<span class="fmeta">423 lines</span><span class="pips"><span class="pip h">4 High</span><span class="pip m">9 Med</span><span class="pip l">3 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="b-h1 high bp hardcoded dataverse org url `https://orgceafc36e.crm.dynamics.com`. nitro is entering uat with q3 2026 go-live (p.7); this breaks on every environment promotion and will silently point uat at the dev org. l16 replace with an environment variable. see fix below.">
+<div><span class="id">B-H1</span><span class="tag">BP</span></div>
+<div><div class="issue">Hardcoded Dataverse org URL <code>https://orgceafc36e.crm.dynamics.com</code>. NITRO is entering UAT with Q3 2026 go-live (p.7); this breaks on every environment promotion and will silently point UAT at the dev org.</div>
+<div class="fix"><b>Fix</b>Replace with an environment variable. See fix below.</div></div>
+<div class="loc">L16</div></div><div class="f h" data-sev="High" data-hay="b-h2 high bp no error handling on `invokeconnectoraction`. if the dataverse call fails, `topic.verifypmoresult` is blank and `countrows(topic.verifypmoresult.value)` at l334 errors, dropping the user with no message. l9–28, l334 guard with `isblank` before the row count. see fix below.">
+<div><span class="id">B-H2</span><span class="tag">BP</span></div>
+<div><div class="issue">No error handling on <code>InvokeConnectorAction</code>. If the Dataverse call fails, <code>Topic.VerifyPMOResult</code> is blank and <code>CountRows(Topic.VerifyPMOResult.value)</code> at L334 errors, dropping the user with no message.</div>
+<div class="fix"><b>Fix</b>Guard with <code>IsBlank</code> before the row count. See fix below.</div></div>
+<div class="loc">L9–28, L334</div></div><div class="f h" data-sev="High" data-hay="b-h3 high bp the report prints `{global.problemstatementtext}` (l407), but the lookup flow writes the description to `global.varproblemstatement` (l360). different variables — **&quot;description on file&quot; is always blank**, which is exactly the field a readiness review exists to assess. l360, l407 use one variable in both places.">
+<div><span class="id">B-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">The report prints <code>{Global.problemStatementText}</code> (L407), but the lookup flow writes the description to <code>Global.VarProblemStatement</code> (L360). Different variables — <strong>&quot;Description on file&quot; is always blank</strong>, which is exactly the field a readiness review exists to assess.</div>
+<div class="fix"><b>Fix</b>Use one variable in both places.</div></div>
+<div class="loc">L360, L407</div></div><div class="f h" data-sev="High" data-hay="b-h4 high bp `global.varprojectintakerequestid` receives the user&#x27;s free-text *title or number* at l342, then the flow overwrites it with a real id at l362. because it is `global.`, a failed lookup leaves search text sitting in the request-id variable for every subsequent topic in the conversation. l342, l362 capture the search term into `topic.varrequestsearchterm`. see fix below.">
+<div><span class="id">B-H4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.VarProjectIntakeRequestId</code> receives the user&#x27;s free-text <em>title or number</em> at L342, then the flow overwrites it with a real ID at L362. Because it is <code>Global.</code>, a failed lookup leaves search text sitting in the request-ID variable for every subsequent topic in the conversation.</div>
+<div class="fix"><b>Fix</b>Capture the search term into <code>Topic.VarRequestSearchTerm</code>. See fix below.</div></div>
+<div class="loc">L342, L362</div></div><div class="f m" data-sev="Med" data-hay="b-m1 med bp the `multiplematches` branch says *&quot;please enter the exact request number&quot;* and immediately calls `enddialog`. the user is asked a question they are given no opportunity to answer. l382–392 `gotoaction` back to `question_requestlookup`.">
+<div><span class="id">B-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">The <code>MultipleMatches</code> branch says <em>&quot;Please enter the exact request number&quot;</em> and immediately calls <code>EndDialog</code>. The user is asked a question they are given no opportunity to answer.</div>
+<div class="fix"><b>Fix</b><code>GotoAction</code> back to <code>question_RequestLookup</code>.</div></div>
+<div class="loc">L382–392</div></div><div class="f m" data-sev="Med" data-hay="b-m2 med bp `notfound` dead-ends with no retry. a typo means restarting the topic. l372–380 add a bounded retry loop.">
+<div><span class="id">B-M2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>NotFound</code> dead-ends with no retry. A typo means restarting the topic.</div>
+<div class="fix"><b>Fix</b>Add a bounded retry loop.</div></div>
+<div class="loc">L372–380</div></div><div class="f m" data-sev="Med" data-hay="b-m3 med bp raw json (`{topic.multiplematchesjson}`) is dumped into the chat window. l389 have the flow return a formatted list, or render with `concat`.">
+<div><span class="id">B-M3</span><span class="tag">BP</span></div>
+<div><div class="issue">Raw JSON (<code>{Topic.MultipleMatchesJson}</code>) is dumped into the chat window.</div>
+<div class="fix"><b>Fix</b>Have the flow return a formatted list, or render with <code>Concat</code>.</div></div>
+<div class="loc">L389</div></div><div class="f m" data-sev="Med" data-hay="b-m4 med bp the odata `$filter` is built by string concatenation on `system.user.email` with no escaping. an address containing an apostrophe breaks the filter; more generally this is odata injection via an identity-derived value. l13 escape the value, or use a flow with a typed parameter.">
+<div><span class="id">B-M4</span><span class="tag">BP</span></div>
+<div><div class="issue">The OData <code>$filter</code> is built by string concatenation on <code>System.User.Email</code> with no escaping. An address containing an apostrophe breaks the filter; more generally this is OData injection via an identity-derived value.</div>
+<div class="fix"><b>Fix</b>Escape the value, or use a flow with a typed parameter.</div></div>
+<div class="loc">L13</div></div><div class="f m" data-sev="Med" data-hay="b-m5 med nitro binds `prismsynced` → `global.varprismsynced` and `requiresprism` → `topic.varrequiresprism`. nitro p.7 places prism at roadmap **#4**, post-launch and *&quot;contingent on api availability&quot;*, and this topic&#x27;s own `modeldescription` forbids prism work. l363–364 remove until the prism roadmap item is scheduled.">
+<div><span class="id">B-M5</span><span class="tag">NITRO</span></div>
+<div><div class="issue">Binds <code>prismsynced</code> → <code>Global.varPrismSynced</code> and <code>requiresprism</code> → <code>Topic.varRequiresPrism</code>. NITRO p.7 places Prism at roadmap <strong>#4</strong>, post-launch and <em>&quot;contingent on API availability&quot;</em>, and this topic&#x27;s own <code>modelDescription</code> forbids Prism work.</div>
+<div class="fix"><b>Fix</b>Remove until the Prism roadmap item is scheduled.</div></div>
+<div class="loc">L363–364</div></div><div class="f m" data-sev="Med" data-hay="b-m6 med bp the &quot;estimate readiness checklist&quot; is three hardcoded lines that all say *&quot;review description below&quot;*. no assessment is performed, contradicting the `modeldescription` promise of *&quot;structured recommendations.&quot;* note file 8 implements a real version of this — see b-m12. l401–405 port the check1/check2 logic from `review intake for pmo governance compliance:426–450`.">
+<div><span class="id">B-M6</span><span class="tag">BP</span></div>
+<div><div class="issue">The &quot;Estimate Readiness Checklist&quot; is three hardcoded lines that all say <em>&quot;review description below&quot;</em>. No assessment is performed, contradicting the <code>modelDescription</code> promise of <em>&quot;structured recommendations.&quot;</em> Note file 8 implements a real version of this — see B-M12.</div>
+<div class="fix"><b>Fix</b>Port the Check1/Check2 logic from <code>Review Intake for PMO Governance Compliance:426–450</code>.</div></div>
+<div class="loc">L401–405</div></div><div class="f m" data-sev="Med" data-hay="b-m7 med bp `question_requestlookup` is the only `question` in the agent with no `interruptionpolicy`. l340–346 add `interruptionpolicy: { allowinterruption: true }`.">
+<div><span class="id">B-M7</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>question_RequestLookup</code> is the only <code>Question</code> in the agent with no <code>interruptionPolicy</code>.</div>
+<div class="fix"><b>Fix</b>Add <code>interruptionPolicy: { allowInterruption: true }</code>.</div></div>
+<div class="loc">L340–346</div></div><div class="f m" data-sev="Med" data-hay="b-m8 med bp three naming conventions inside one binding block: `topic.varmatchstatus`, `topic.projectcategory`, `global.varprismsynced`. l356–365 standardise — see §10 cc-2.">
+<div><span class="id">B-M8</span><span class="tag">BP</span></div>
+<div><div class="issue">Three naming conventions inside one binding block: <code>Topic.varMatchStatus</code>, <code>Topic.ProjectCategory</code>, <code>Global.varPrismSynced</code>.</div>
+<div class="fix"><b>Fix</b>Standardise — see §10 CC-2.</div></div>
+<div class="loc">L356–365</div></div><div class="f m" data-sev="Med" data-hay="b-m9 med bp the 320-line pmo verification block is duplicated verbatim in file 8. l9–328 extract to a shared subtopic — see §10 cc-4.">
+<div><span class="id">B-M9</span><span class="tag">BP</span></div>
+<div><div class="issue">The 320-line PMO verification block is duplicated verbatim in file 8.</div>
+<div class="fix"><b>Fix</b>Extract to a shared subtopic — see §10 CC-4.</div></div>
+<div class="loc">L9–328</div></div><div class="f l" data-sev="Low" data-hay="b-l1 low bp ~300 lines of `dynamicoutputschema` describing 40+ columns when `$select` requests only 5. l27–327 trim to the selected columns.">
+<div><span class="id">B-L1</span><span class="tag">BP</span></div>
+<div><div class="issue">~300 lines of <code>dynamicOutputSchema</code> describing 40+ columns when <code>$select</code> requests only 5.</div>
+<div class="fix"><b>Fix</b>Trim to the selected columns.</div></div>
+<div class="loc">L27–327</div></div><div class="f l" data-sev="Low" data-hay="b-l2 low bp `topic.projectcategory` and `topic.sponsorname` are bound from the flow and never used. l361, l365 remove the bindings.">
+<div><span class="id">B-L2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Topic.ProjectCategory</code> and <code>Topic.SponsorName</code> are bound from the flow and never used.</div>
+<div class="fix"><b>Fix</b>Remove the bindings.</div></div>
+<div class="loc">L361, L365</div></div><div class="f l" data-sev="Low" data-hay="b-l3 low bp hardcoded `connectionreference` and `flowid` guids. l22–24, l367 environment variables.">
+<div><span class="id">B-L3</span><span class="tag">BP</span></div>
+<div><div class="issue">Hardcoded <code>connectionReference</code> and <code>flowId</code> GUIDs.</div>
+<div class="fix"><b>Fix</b>Environment variables.</div></div>
+<div class="loc">L22–24, L367</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Review Intake for PMO Governance Compliance</span>
+<span class="fmeta">509 lines</span><span class="pips"><span class="pip h">6 High</span><span class="pip m">8 Med</span><span class="pip l">3 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="r-h1 high bp **file truncated at line 509.** the readiness report is cut off mid-sentence, the topic has no `enddialog`, and `inputtype`/`outputtype` are absent. l509 re-export the topic from copilot studio.">
+<div><span class="id">R-H1</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>File truncated at line 509.</strong> The readiness report is cut off mid-sentence, the topic has no <code>EndDialog</code>, and <code>inputType</code>/<code>outputType</code> are absent.</div>
+<div class="fix"><b>Fix</b>Re-export the topic from Copilot Studio.</div></div>
+<div class="loc">L509</div></div><div class="f h" data-sev="High" data-hay="r-h2 high bp **no `elseactions` on `conditiongroup_accesscheck`.** a non-pmo, non-admin user gets complete silence — no access-denied message, no alternative. file 7 handles this correctly at its l414–420; this file does not. l336–339 add the denial branch. see fix below.">
+<div><span class="id">R-H2</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>No <code>elseActions</code> on <code>conditionGroup_AccessCheck</code>.</strong> A non-PMO, non-admin user gets complete silence — no access-denied message, no alternative. File 7 handles this correctly at its L414–420; this file does not.</div>
+<div class="fix"><b>Fix</b>Add the denial branch. See fix below.</div></div>
+<div class="loc">L336–339</div></div><div class="f h" data-sev="High" data-hay="r-h3 high bp all fourteen `topic.varcheck1…7label` / `evidence` variables are computed (l426–500) and **never rendered** — the report was truncated before reaching them. the entire governance assessment is discarded. l426–500 restore the report body. see fix below.">
+<div><span class="id">R-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">All fourteen <code>Topic.VarCheck1…7Label</code> / <code>Evidence</code> variables are computed (L426–500) and <strong>never rendered</strong> — the report was truncated before reaching them. The entire governance assessment is discarded.</div>
+<div class="fix"><b>Fix</b>Restore the report body. See fix below.</div></div>
+<div class="loc">L426–500</div></div><div class="f h" data-sev="High" data-hay="r-h4 high bp the report prints `{global.varrequesttitle}` (l504), but the flow writes the title to `topic.requesttitle` (l376). the report shows a stale or blank title. l376, l504 bind the flow output to `global.varrequesttitle`.">
+<div><span class="id">R-H4</span><span class="tag">BP</span></div>
+<div><div class="issue">The report prints <code>{Global.VarRequestTitle}</code> (L504), but the flow writes the title to <code>Topic.RequestTitle</code> (L376). The report shows a stale or blank title.</div>
+<div class="fix"><b>Fix</b>Bind the flow output to <code>Global.VarRequestTitle</code>.</div></div>
+<div class="loc">L376, L504</div></div><div class="f h" data-sev="High" data-hay="r-h5 high bp hardcoded dataverse org url — same as b-h1. l16 see b-h1 fix.">
+<div><span class="id">R-H5</span><span class="tag">BP</span></div>
+<div><div class="issue">Hardcoded Dataverse org URL — same as B-H1.</div>
+<div class="fix"><b>Fix</b>See B-H1 fix.</div></div>
+<div class="loc">L16</div></div><div class="f h" data-sev="High" data-hay="r-h6 high bp check 2 parses llm output with `find(&quot;|&quot;, …)`. the prompt asks for a pipe, but if the model omits it `find` returns blank, making `left(text, -1)` and `mid(text, blank+1, …)` error out mid-review with no guard. l442–449 guard the delimiter. see fix below.">
+<div><span class="id">R-H6</span><span class="tag">BP</span></div>
+<div><div class="issue">Check 2 parses LLM output with <code>Find(&quot;|&quot;, …)</code>. The prompt asks for a pipe, but if the model omits it <code>Find</code> returns blank, making <code>Left(text, -1)</code> and <code>Mid(text, blank+1, …)</code> error out mid-review with no guard.</div>
+<div class="fix"><b>Fix</b>Guard the delimiter. See fix below.</div></div>
+<div class="loc">L442–449</div></div><div class="f m" data-sev="Med" data-hay="r-m1 med bp same `global.varprojectintakerequestid` overload as b-h4 — free-text search term written into the request-id global. l352 see b-h4 fix.">
+<div><span class="id">R-M1</span><span class="tag">BP</span></div>
+<div><div class="issue">Same <code>Global.VarProjectIntakeRequestId</code> overload as B-H4 — free-text search term written into the request-ID global.</div>
+<div class="fix"><b>Fix</b>See B-H4 fix.</div></div>
+<div class="loc">L352</div></div><div class="f m" data-sev="Med" data-hay="r-m2 med bp checks 3, 4, 5 and 7 are hardcoded to `&quot;cannot assess&quot;` with evidence claiming the data *&quot;is not currently available in the intake record returned by lookup.&quot;* the data **is** collected — `varscopeboundaries`, `varusecases`, `varsystemsaffected` and `varsponsorname` are all captured in file 3. it is only the lookup flow that does not return them. l451–500 extend the lookup flow to return these four columns, then implement the checks.">
+<div><span class="id">R-M2</span><span class="tag">BP</span></div>
+<div><div class="issue">Checks 3, 4, 5 and 7 are hardcoded to <code>&quot;Cannot assess&quot;</code> with evidence claiming the data <em>&quot;is not currently available in the intake record returned by lookup.&quot;</em> The data <strong>is</strong> collected — <code>VarScopeBoundaries</code>, <code>VarUseCases</code>, <code>VarSystemsAffected</code> and <code>VarSponsorName</code> are all captured in file 3. It is only the lookup flow that does not return them.</div>
+<div class="fix"><b>Fix</b>Extend the lookup flow to return these four columns, then implement the checks.</div></div>
+<div class="loc">L451–500</div></div><div class="f m" data-sev="Med" data-hay="r-m3 med bp `topic.matchstatus` here vs `topic.varmatchstatus` in file 7 — same flow output, two names. l370 standardise.">
+<div><span class="id">R-M3</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Topic.MatchStatus</code> here vs <code>Topic.varMatchStatus</code> in file 7 — same flow output, two names.</div>
+<div class="fix"><b>Fix</b>Standardise.</div></div>
+<div class="loc">L370</div></div><div class="f m" data-sev="Med" data-hay="r-m4 med bp `notfound` and `multiplematches` dead-end, and raw json is shown to the user — identical to b-m1/b-m2/b-m3. l390–406 see b-m1 fix.">
+<div><span class="id">R-M4</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>NotFound</code> and <code>MultipleMatches</code> dead-end, and raw JSON is shown to the user — identical to B-M1/B-M2/B-M3.</div>
+<div class="fix"><b>Fix</b>See B-M1 fix.</div></div>
+<div class="loc">L390–406</div></div><div class="f m" data-sev="Med" data-hay="r-m5 med bp no error handling on the connector call. l9–328 see b-h2 fix.">
+<div><span class="id">R-M5</span><span class="tag">BP</span></div>
+<div><div class="issue">No error handling on the connector call.</div>
+<div class="fix"><b>Fix</b>See B-H2 fix.</div></div>
+<div class="loc">L9–328</div></div><div class="f m" data-sev="Med" data-hay="r-m6 med bp the entire pmo verification block is duplicated from file 7. l9–333 see §10 cc-4.">
+<div><span class="id">R-M6</span><span class="tag">BP</span></div>
+<div><div class="issue">The entire PMO verification block is duplicated from file 7.</div>
+<div class="fix"><b>Fix</b>See §10 CC-4.</div></div>
+<div class="loc">L9–333</div></div><div class="f m" data-sev="Med" data-hay="r-m7 med nitro prism bindings (`prismsynced`, `requiresprism`) in an mvp topic. l372, l377 see b-m5.">
+<div><span class="id">R-M7</span><span class="tag">NITRO</span></div>
+<div><div class="issue">Prism bindings (<code>prismsynced</code>, <code>requiresprism</code>) in an MVP topic.</div>
+<div class="fix"><b>Fix</b>See B-M5.</div></div>
+<div class="loc">L372, L377</div></div><div class="f m" data-sev="Med" data-hay="r-m8 med bp odata filter string concatenation — same as b-m4. l13 see b-m4.">
+<div><span class="id">R-M8</span><span class="tag">BP</span></div>
+<div><div class="issue">OData filter string concatenation — same as B-M4.</div>
+<div class="fix"><b>Fix</b>See B-M4.</div></div>
+<div class="loc">L13</div></div><div class="f l" data-sev="Low" data-hay="r-l1 low bp six flow outputs bound and never used: `benefit`, `revenueimpact`, `itsystemsimpacted`, `projectcategory`, `sponsorname`, `requestid`. several are exactly what r-m2 says are unavailable. l366–379 consume them in checks 3–7, or remove.">
+<div><span class="id">R-L1</span><span class="tag">BP</span></div>
+<div><div class="issue">Six flow outputs bound and never used: <code>Benefit</code>, <code>RevenueImpact</code>, <code>ITSystemsImpacted</code>, <code>ProjectCategory</code>, <code>SponsorName</code>, <code>RequestId</code>. Several are exactly what R-M2 says are unavailable.</div>
+<div class="fix"><b>Fix</b>Consume them in checks 3–7, or remove.</div></div>
+<div class="loc">L366–379</div></div><div class="f l" data-sev="Low" data-hay="r-l2 low bp ~290 lines of `dynamicoutputschema` bloat. l27–327 trim to selected columns.">
+<div><span class="id">R-L2</span><span class="tag">BP</span></div>
+<div><div class="issue">~290 lines of <code>dynamicOutputSchema</code> bloat.</div>
+<div class="fix"><b>Fix</b>Trim to selected columns.</div></div>
+<div class="loc">L27–327</div></div><div class="f l" data-sev="Low" data-hay="r-l3 low bp `intent: {}` — no trigger phrases. l7 see §10 cc-6.">
+<div><span class="id">R-L3</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> — no trigger phrases.</div>
+<div class="fix"><b>Fix</b>See §10 CC-6.</div></div>
+<div class="loc">L7</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section><section class="file">
+<div class="fhead"><span class="fname">Process Automated Email-Based Intake Requests</span>
+<span class="fmeta">22 lines</span><span class="pips"><span class="pip h">3 High</span><span class="pip m">2 Med</span><span class="pip l">1 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="e-h1 high bp the topic is a stub. its `modeldescription` promises to *&quot;extract, structure, and normalize intake information from staged email data&quot;*; the body sets a correlation id and ends. nothing is extracted, structured, normalised, or persisted. whole file implement, or remove from the branch until it is built.">
+<div><span class="id">E-H1</span><span class="tag">BP</span></div>
+<div><div class="issue">The topic is a stub. Its <code>modelDescription</code> promises to <em>&quot;Extract, structure, and normalize intake information from staged email data&quot;</em>; the body sets a correlation ID and ends. Nothing is extracted, structured, normalised, or persisted.</div>
+<div class="fix"><b>Fix</b>Implement, or remove from the branch until it is built.</div></div>
+<div class="loc">whole file</div></div><div class="f h" data-sev="High" data-hay="e-h2 high bp `inputtype` declares `senderemail` and `stagingrecordid` — neither is read anywhere in the body. there is no `outputtype`, so the calling flow receives nothing back and cannot tell success from failure. l14–22 consume the inputs; declare outputs. see fix below.">
+<div><span class="id">E-H2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>inputType</code> declares <code>senderEmail</code> and <code>stagingRecordId</code> — neither is read anywhere in the body. There is no <code>outputType</code>, so the calling flow receives nothing back and cannot tell success from failure.</div>
+<div class="fix"><b>Fix</b>Consume the inputs; declare outputs. See fix below.</div></div>
+<div class="loc">L14–22</div></div><div class="f h" data-sev="High" data-hay="e-h3 high bp uses `onrecognizedintent` with `intent: {}` for what is by its own description an automation-only topic. with generative orchestration and no trigger phrases, the orchestrator can select this topic during a live chat — directly contradicting its instruction *&quot;do not invoke for chat conversations, direct user interactions.&quot;* l5–7 trigger from the flow via `begindialog` and keep it out of orchestration. see fix below.">
+<div><span class="id">E-H3</span><span class="tag">BP</span></div>
+<div><div class="issue">Uses <code>OnRecognizedIntent</code> with <code>intent: {}</code> for what is by its own description an automation-only topic. With generative orchestration and no trigger phrases, the orchestrator can select this topic during a live chat — directly contradicting its instruction <em>&quot;do not invoke for chat conversations, direct user interactions.&quot;</em></div>
+<div class="fix"><b>Fix</b>Trigger from the flow via <code>BeginDialog</code> and keep it out of orchestration. See fix below.</div></div>
+<div class="loc">L5–7</div></div><div class="f m" data-sev="Med" data-hay="e-m1 med bp `global.auditcorrelationid` here vs `global.auditcorrelationidtext` in file 1 — two variables, one concept, never reconciled. l11 standardise on `global.auditcorrelationid`.">
+<div><span class="id">E-M1</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Global.AuditCorrelationId</code> here vs <code>Global.auditCorrelationIdText</code> in file 1 — two variables, one concept, never reconciled.</div>
+<div class="fix"><b>Fix</b>Standardise on <code>Global.AuditCorrelationId</code>.</div></div>
+<div class="loc">L11</div></div><div class="f m" data-sev="Med" data-hay="e-m2 med bp `text(now())` as a correlation id — same defect as i-h3. l12 `value: =guid()`">
+<div><span class="id">E-M2</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>Text(Now())</code> as a correlation ID — same defect as I-H3.</div>
+<div class="fix"><b>Fix</b><code>value: =GUID()</code></div></div>
+<div class="loc">L12</div></div><div class="f l" data-sev="Low" data-hay="e-l1 low bp no `enddialog`. l13 add one.">
+<div><span class="id">E-L1</span><span class="tag">BP</span></div>
+<div><div class="issue">No <code>EndDialog</code>.</div>
+<div class="fix"><b>Fix</b>Add one.</div></div>
+<div class="loc">L13</div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section>
+
+<h2>Cross-cutting</h2>
+<section class="file">
+<div class="fhead"><span class="fname">Cross-cutting findings</span>
+<span class="fmeta">10 findings</span><span class="pips"><span class="pip h">2 High</span><span class="pip m">5 Med</span><span class="pip l">3 Low</span></span></div>
+<div class="rows"><div class="f h" data-sev="High" data-hay="cc-1 high bp **no system topics and no agent manifest anywhere in the branch.** there is no `fallback`, `on error`, `escalate`, `conversation start`, or `multiple topics matched` topic. the agent has no global error handling, so every dead end catalogued above terminates the conversation in silence rather than falling back. branch-wide export the system topics and customise `fallback` and `on error` at minimum.">
+<div><span class="id">CC-1</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>No system topics and no agent manifest anywhere in the branch.</strong> There is no <code>Fallback</code>, <code>On Error</code>, <code>Escalate</code>, <code>Conversation Start</code>, or <code>Multiple Topics Matched</code> topic. The agent has no global error handling, so every dead end catalogued above terminates the conversation in silence rather than falling back.</div>
+<div class="fix"><b>Fix</b>Export the system topics and customise <code>Fallback</code> and <code>On Error</code> at minimum.</div></div>
+<div class="loc">branch-wide</div></div><div class="f h" data-sev="High" data-hay="cc-2 high bp **four competing names for the problem statement**, so it never survives a topic hand-off. agent-wide there is exactly **one** unconditional write to `global.problemstatementtext` — file 1 l47, binding file 2&#x27;s declared-but-never-assigned output, so it writes blank. the only real write is file 4 l106, reachable solely if a user opts to correct the description. meanwhile file 2 writes `global.problemdescription` (read nowhere), file 7&#x27;s flow writes `global.varproblemstatement`, and file 8 uses `topic.problemstatement`. casing collides too: `var` prefix, lowercase `var`, bare camelcase and bare pascalcase all appear, sometimes in one binding block. files 1–5, 7, 8 standardise on `global.problemstatementtext`; adopt one casing convention agent-wide.">
+<div><span class="id">CC-2</span><span class="tag">BP</span></div>
+<div><div class="issue"><strong>Four competing names for the problem statement</strong>, so it never survives a topic hand-off. Agent-wide there is exactly <strong>one</strong> unconditional write to <code>Global.problemStatementText</code> — file 1 L47, binding file 2&#x27;s declared-but-never-assigned output, so it writes blank. The only real write is file 4 L106, reachable solely if a user opts to correct the description. Meanwhile file 2 writes <code>Global.problemDescription</code> (read nowhere), file 7&#x27;s flow writes <code>Global.VarProblemStatement</code>, and file 8 uses <code>Topic.ProblemStatement</code>. Casing collides too: <code>Var</code> prefix, lowercase <code>var</code>, bare camelCase and bare PascalCase all appear, sometimes in one binding block.</div>
+<div class="fix"><b>Fix</b>Standardise on <code>Global.problemStatementText</code>; adopt one casing convention agent-wide.</div></div>
+<div class="loc">files 1–5, 7, 8</div></div><div class="f m" data-sev="Med" data-hay="cc-3 med bp topic ids bear no relation to display names, and three remain auto-generated placeholders (`untitled`, `untitled_uol`, `untitled_jsa`). two more are opaque (`captureneed` → *discover business need*, `generateauditpackage` → *generate intake audit documentation*) — resolvable only by asking the owner. `validate intake summary before submission:56` embeds one placeholder in a power fx choice comparison, so renaming requires a coordinated edit or the condition silently stops matching. files 1–5 rename topic ids to match display names; update the l56 comparison in the same change.">
+<div><span class="id">CC-3</span><span class="tag">BP</span></div>
+<div><div class="issue">Topic IDs bear no relation to display names, and three remain auto-generated placeholders (<code>Untitled</code>, <code>Untitled_uOl</code>, <code>Untitled_Jsa</code>). Two more are opaque (<code>CaptureNeed</code> → <em>Discover Business Need</em>, <code>GenerateAuditPackage</code> → <em>Generate Intake Audit Documentation</em>) — resolvable only by asking the owner. <code>Validate Intake Summary Before Submission:56</code> embeds one placeholder in a Power Fx choice comparison, so renaming requires a coordinated edit or the condition silently stops matching.</div>
+<div class="fix"><b>Fix</b>Rename topic IDs to match display names; update the L56 comparison in the same change.</div></div>
+<div class="loc">files 1–5</div></div><div class="f m" data-sev="Med" data-hay="cc-4 med bp the pmo verification block — `invokeconnectoraction` plus its `dynamicoutputschema` — is duplicated near-verbatim between files 7 and 8: **640 of those two files&#x27; 932 lines**. any change to the role model must be made twice. file 7 l9–328, file 8 l9–328 extract to a single `verifypmoaccess` subtopic returning `isverifiedpmo` as a boolean, and `begindialog` into it from both.">
+<div><span class="id">CC-4</span><span class="tag">BP</span></div>
+<div><div class="issue">The PMO verification block — <code>InvokeConnectorAction</code> plus its <code>dynamicOutputSchema</code> — is duplicated near-verbatim between files 7 and 8: <strong>640 of those two files&#x27; 932 lines</strong>. Any change to the role model must be made twice.</div>
+<div class="fix"><b>Fix</b>Extract to a single <code>VerifyPMOAccess</code> subtopic returning <code>isVerifiedPMO</code> as a boolean, and <code>BeginDialog</code> into it from both.</div></div>
+<div class="loc">file 7 L9–328, file 8 L9–328</div></div><div class="f m" data-sev="Med" data-hay="cc-5 med bp environment-specific values hardcoded throughout: one dataverse org url (×2), one connection reference guid (×2), and three distinct flow guids. none is parameterised. there is no working alm path from dev to uat to production, and nitro is entering uat now with q3 2026 go-live (p.7). files 1, 2, 6, 7, 8 move every guid and url to power platform environment variables.">
+<div><span class="id">CC-5</span><span class="tag">BP</span></div>
+<div><div class="issue">Environment-specific values hardcoded throughout: one Dataverse org URL (×2), one connection reference GUID (×2), and three distinct flow GUIDs. None is parameterised. There is no working ALM path from dev to UAT to production, and NITRO is entering UAT now with Q3 2026 go-live (p.7).</div>
+<div class="fix"><b>Fix</b>Move every GUID and URL to Power Platform environment variables.</div></div>
+<div class="loc">files 1, 2, 6, 7, 8</div></div><div class="f m" data-sev="Med" data-hay="cc-6 med bp `intent: {}` on **all nine topics** — the agent has zero trigger phrases. routing depends entirely on generative orchestration over `modeldescription`. the descriptions are well written and mutually exclusive, which mitigates this, but there is no deterministic fallback if orchestration is disabled or misroutes, and no way to test routing coverage. all files, l7 add 5–10 trigger phrases per topic as a deterministic floor.">
+<div><span class="id">CC-6</span><span class="tag">BP</span></div>
+<div><div class="issue"><code>intent: {}</code> on <strong>all nine topics</strong> — the agent has zero trigger phrases. Routing depends entirely on generative orchestration over <code>modelDescription</code>. The descriptions are well written and mutually exclusive, which mitigates this, but there is no deterministic fallback if orchestration is disabled or misroutes, and no way to test routing coverage.</div>
+<div class="fix"><b>Fix</b>Add 5–10 trigger phrases per topic as a deterministic floor.</div></div>
+<div class="loc">all files, L7</div></div><div class="f m" data-sev="Med" data-hay="cc-7 med bp two correlation-id variables (`global.auditcorrelationidtext`, `global.auditcorrelationid`), both assigned `text(now())`, never joined. neither is a guid; both collide under concurrent use and are locale-dependent. audit rows written by file 1 cannot be correlated with the package built by file 6. file 1 l18, file 6, file 9 l11 one variable, `global.auditcorrelationid`, assigned `=guid()`.">
+<div><span class="id">CC-7</span><span class="tag">BP</span></div>
+<div><div class="issue">Two correlation-ID variables (<code>Global.auditCorrelationIdText</code>, <code>Global.AuditCorrelationId</code>), both assigned <code>Text(Now())</code>, never joined. Neither is a GUID; both collide under concurrent use and are locale-dependent. Audit rows written by file 1 cannot be correlated with the package built by file 6.</div>
+<div class="fix"><b>Fix</b>One variable, <code>Global.AuditCorrelationId</code>, assigned <code>=GUID()</code>.</div></div>
+<div class="loc">file 1 L18, file 6, file 9 L11</div></div><div class="f l" data-sev="Low" data-hay="cc-10 low nitro the status `rejected` appears nowhere in the agent or the app source, though the nitro status model (p.4) defines it as a terminal state. branch-wide confirm rejection is handled somewhere in the solution.">
+<div><span class="id">CC-10</span><span class="tag">NITRO</span></div>
+<div><div class="issue">The status <code>Rejected</code> appears nowhere in the agent or the app source, though the NITRO status model (p.4) defines it as a terminal state.</div>
+<div class="fix"><b>Fix</b>Confirm rejection is handled somewhere in the solution.</div></div>
+<div class="loc">branch-wide</div></div><div class="f l" data-sev="Low" data-hay="cc-8 low bp no file carries a `.yaml` or `.yml` extension. editors, yaml language servers, and ci linting all skip them — which is why the truncation in file 8 (r-h1) went unnoticed. all files rename to `*.yaml` and add a yaml lint step in ci.">
+<div><span class="id">CC-8</span><span class="tag">BP</span></div>
+<div><div class="issue">No file carries a <code>.yaml</code> or <code>.yml</code> extension. Editors, YAML language servers, and CI linting all skip them — which is why the truncation in file 8 (R-H1) went unnoticed.</div>
+<div class="fix"><b>Fix</b>Rename to <code>*.yaml</code> and add a YAML lint step in CI.</div></div>
+<div class="loc">all files</div></div><div class="f l" data-sev="Low" data-hay="cc-9 low bp an empty 1-byte file named `ai topic` sits at the repo root. `/ai topic` delete, or move into `topics/` if it was meant to be a real topic.">
+<div><span class="id">CC-9</span><span class="tag">BP</span></div>
+<div><div class="issue">An empty 1-byte file named <code>AI Topic</code> sits at the repo root.</div>
+<div class="fix"><b>Fix</b>Delete, or move into <code>Topics/</code> if it was meant to be a real topic.</div></div>
+<div class="loc"><code>/AI Topic</code></div></div><div class="empty" hidden>No findings match the current filter.</div></div>
+</section>
+
+<footer>
+Generated from <code>docs/reviews/copilot-studio-yaml-review-2026-08-11.md</code> by <code>build_report.py</code>.
+The Markdown is the source of truth — regenerate rather than editing this page.
+</footer>
+</div>
+<script>
+(function(){
+  var on = {High:true, Med:true, Low:true};
+  var chips = [].slice.call(document.querySelectorAll(".chip"));
+  var q = document.getElementById("q");
+  var out = document.getElementById("count");
+  var rows = [].slice.call(document.querySelectorAll(".f"));
+
+  function apply(){
+    var t = (q.value || "").trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function(r){
+      var ok = on[r.dataset.sev] && (!t || r.dataset.hay.indexOf(t) > -1);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.querySelectorAll(".file").forEach(function(f){
+      var any = f.querySelector(".f:not([hidden])");
+      f.hidden = !any;
+      var e = f.querySelector(".empty");
+      if (e) e.hidden = !!any;
+    });
+    out.textContent = shown + " of " + rows.length + " findings";
+  }
+
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      var s = c.dataset.sev;
+      on[s] = !on[s];
+      c.setAttribute("aria-pressed", on[s] ? "true" : "false");
+      apply();
+    });
+  });
+  q.addEventListener("input", apply);
+  apply();
+})();
+</script>
+</body>
+</html>

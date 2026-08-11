@@ -5,6 +5,10 @@
 **Reviewer:** Automated code review
 **Files in scope:** 9 topic definitions under `Topics/`
 
+> **Other formats.** This Markdown is the source of truth. A filterable HTML page, a 32-page
+> PDF, structured JSON, and Claude Design cards are generated from it — see
+> [`README.md`](README.md) in this directory. Edit here and rebuild; don't edit an output.
+
 ---
 
 ## How to read this document

@@ -1,0 +1,977 @@
+{
+  "source": "copilot-studio-yaml-review-2026-08-11.md",
+  "reviewed": "2026-08-11",
+  "branch": "Topics",
+  "commit": "4b9403e",
+  "total": 111,
+  "sections": [
+    {
+      "num": 1,
+      "name": "Initiate New Project Request Intake",
+      "lines": 47,
+      "findings": [
+        {
+          "id": "I-H1",
+          "sev": "High",
+          "cat": "NITRO",
+          "issue": "The audit flow's `success` output is bound to `Global.VarSuccess` and then never read. An audit write can fail silently. NITRO p.4 requires *every significant action* to be written to the append-only trail; intake start is currently best-effort.",
+          "loc": "L34\u201337",
+          "fix": "Add a `ConditionGroup` on `Global.VarSuccess` with retry + user-visible failure. See fix below."
+        },
+        {
+          "id": "I-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`Global.auditCorrelationIdText = Text(Now())` is not a correlation ID. Two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined.",
+          "loc": "L18\u201319",
+          "fix": "`value: =GUID()`"
+        },
+        {
+          "id": "I-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Flow inputs use positional names `text`, `text_1` \u2026 `text_7`. Nothing at the call site says which slot is status, which is email, which is the problem statement. Any reordering in the flow silently corrupts every audit row.",
+          "loc": "L23\u201332",
+          "fix": "Rename the flow's inputs to semantic names (`eventName`, `correlationId`, `requestId`, \u2026) and rebind."
+        },
+        {
+          "id": "I-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Hardcoded literals `\"IntakeStarted\"` and `\"Draft\"`, plus a hardcoded `flowId` GUID. The GUID breaks on ALM promotion to UAT/Prod.",
+          "loc": "L25, L32, L39",
+          "fix": "Move status strings to a shared global; move `flowId` to an environment variable."
+        },
+        {
+          "id": "I-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Reads `Global.VarProblemStatement`, which nothing on this path ever writes. The audit row always records `\"(not yet captured)\"`.",
+          "loc": "L31",
+          "fix": "Either drop the field or move the audit write to after capture."
+        },
+        {
+          "id": "I-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`BeginDialog` binds output `problemStatementText: Global.problemStatementText` from `CaptureNeed` (= file 2). File 2 *declares* `problemStatementText` in its `outputType` but never assigns it \u2014 it writes `Global.problemDescription` instead. The binding is schema-valid and resolves against a real declared output, so nothing errors; it just always writes blank. This is the confirmed root of the D-H1 / CC-2 data loss.",
+          "loc": "L45\u201347",
+          "fix": "Fix D-H1 in file 2; this binding then works unchanged."
+        },
+        {
+          "id": "I-M5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases. See \u00a710 CC-6.",
+          "loc": "L7",
+          "fix": "Add trigger phrases."
+        },
+        {
+          "id": "I-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "No `EndDialog`; no `inputType` / `outputType` declared, unlike the other topics.",
+          "loc": "L47",
+          "fix": "Add explicit `inputType: {}` / `outputType: {}` for consistency."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 2,
+      "name": "Discover Business Need and Intake Requirements",
+      "lines": 139,
+      "findings": [
+        {
+          "id": "D-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**The captured description is lost at the topic boundary.** This topic writes `Global.problemDescription`. Its `outputType` declares `problemStatementText` \u2014 which is never assigned. Four downstream topics read `Global.problemStatementText`. The user's answer never reaches classification, summary, or submission.",
+          "loc": "L18, L63, L134\u2013139",
+          "fix": "Write to `Global.problemStatementText` throughout. See fix below."
+        },
+        {
+          "id": "D-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`dialog: nod_NITROIntakeAgent.topic.Untitled` \u2014 placeholder topic ID as the success hand-off.",
+          "loc": "L126",
+          "fix": "Rename the topic ID in Copilot Studio, or reference `topic.ClassifyRequestType`."
+        },
+        {
+          "id": "D-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The probe counter is dead logic. `Global.NeedProbeCount` is set to `0` at L44, then tested `< 1` at L50 \u2014 always true. Worse, the re-prompt at L57\u201369 overwrites `problemDescription` and is never re-validated, so a second short answer passes straight through. The guard achieves nothing.",
+          "loc": "L40\u201369",
+          "fix": "Remove the counter, or loop with re-validation. See fix below."
+        },
+        {
+          "id": "D-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`GotoAction` back to `question_rYtlPL` on a blank answer has no retry ceiling \u2014 an unbounded loop with no escape.",
+          "loc": "L30\u201338",
+          "fix": "Add a counter and an escalation path, mirroring the pattern already used at L94\u2013122."
+        },
+        {
+          "id": "D-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Three Power Fx idioms for the same concept in one file: `IsBlank(...)` (L34), `= Blank()` (L98, L114), `And` (L50) vs `&&` (L98).",
+          "loc": "L34, L50, L98, L114",
+          "fix": "Standardise on `IsBlank()` and the named operators `And` / `Or`."
+        },
+        {
+          "id": "D-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`inputType.problemStatementText` is declared but never read in the topic body.",
+          "loc": "L128\u2013132",
+          "fix": "Remove, or consume it to support resuming a draft."
+        },
+        {
+          "id": "D-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Hardcoded `flowId: c3d4732b-...`.",
+          "loc": "L92",
+          "fix": "Move to an environment variable."
+        },
+        {
+          "id": "D-M5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases.",
+          "loc": "L7",
+          "fix": "See \u00a710 CC-6."
+        },
+        {
+          "id": "D-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`allowLatencyMessage: false` on a flow that writes to Dataverse. If the write is slow the user sees nothing at all.",
+          "loc": "L79\u201380",
+          "fix": "Set to `true`."
+        },
+        {
+          "id": "D-L2",
+          "sev": "Low",
+          "cat": "NITRO",
+          "issue": "`sensitivityLevel: None` on free-text prompts that invite systems, sponsors, deadlines, and revenue detail. The NITRO document is marked CONFIDENTIAL and p.5 commits to data staying in-tenant.",
+          "loc": "L28, L68",
+          "fix": "Raise to an appropriate sensitivity level so the value is masked in transcripts and telemetry."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 3,
+      "name": "Clarify Request Type and Governance Attributes",
+      "lines": 111,
+      "findings": [
+        {
+          "id": "C-H1",
+          "sev": "High",
+          "cat": "NITRO",
+          "issue": "**The NITRO governance gate is not implemented.** p.3 specifies a five-question gate producing `Just Do It` / `PMO Triage` / `Steering Committee`. This topic asks eight *different* free-text questions and never derives a classification. Nothing downstream can route by governance path, and the Power Apps side (`\"PMO Triage\"` \u00d712) expects one.",
+          "loc": "whole topic",
+          "fix": "Add the five gate questions as closed lists and derive the outcome. See fix below."
+        },
+        {
+          "id": "C-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Filename says **\"Clarify\"**, `modelDisplayName` says **\"Classify\"**. Two different names for one topic makes it unsearchable and ambiguous in review.",
+          "loc": "L2 vs filename",
+          "fix": "Pick one \u2014 \"Classify\" matches the content and the doc's language \u2014 and rename both."
+        },
+        {
+          "id": "C-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Reads `Global.problemStatementText` at L12, which no topic writes (see D-H1). The generated title is derived from a blank string, so every request gets a meaningless title.",
+          "loc": "L12",
+          "fix": "Fixed by D-H1."
+        },
+        {
+          "id": "C-H4",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`dialog: nod_NITROIntakeAgent.topic.Untitled_uOl` \u2014 placeholder topic ID.",
+          "loc": "L108",
+          "fix": "Rename the topic ID."
+        },
+        {
+          "id": "C-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`SearchAndSummarizeContent` is used as a general text generator with no knowledge source attached. That node is for grounded search over knowledge; using it for title generation is unsupported and returns blank when no source matches. There is also no fallback if `VarRequestTitle` comes back empty.",
+          "loc": "L9\u201312",
+          "fix": "Use a generative prompt action, and guard the result. See fix below."
+        },
+        {
+          "id": "C-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "All eight questions use `StringPrebuiltEntity`. Category, deadline and revenue impact are all closed-domain in the app and the doc, but here they are free text \u2014 so no downstream logic can branch on them deterministically.",
+          "loc": "L18\u2013104",
+          "fix": "Convert category, deadline band and revenue impact to `ClosedListEntity`."
+        },
+        {
+          "id": "C-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "No validation or blank handling on any of the eight answers, and no confirmation. A user can answer \"idk\" to all eight and proceed.",
+          "loc": "L18\u2013104",
+          "fix": "Add `IsBlank` guards on the fields that gate submission (`VarProjectCategory` at minimum, per `Submit:28`)."
+        },
+        {
+          "id": "C-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases.",
+          "loc": "L7",
+          "fix": "See \u00a710 CC-6."
+        },
+        {
+          "id": "C-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "Eight near-identical `Question` blocks, 87 lines of copy-paste.",
+          "loc": "L18\u2013104",
+          "fix": "Acceptable in Copilot Studio, but consider a question-loop over a collection if the list grows."
+        },
+        {
+          "id": "C-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`inputType: {}` / `outputType: {}` are empty although the topic produces nine globals consumed by three other topics. The contract is invisible.",
+          "loc": "L110\u2013111",
+          "fix": "Declare the outputs."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 4,
+      "name": "Validate Intake Summary Before Submission",
+      "lines": 262,
+      "findings": [
+        {
+          "id": "V-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**Answering \"Yes, looks good\" is a dead end.** `branchOnConfirm` has a single condition for `No` and **no `elseActions`**. The `Yes` path falls off the end of the topic. `Global.VarSummaryApproved = true` and the hand-off to Submit are both nested inside the *No* branch (L251\u2013259), so the only route to submission is to say \"No\" and then successfully change a field. The happy path cannot submit a request.",
+          "loc": "L52\u201356, L251\u2013259",
+          "fix": "Add an `elseActions` approval branch. See fix below."
+        },
+        {
+          "id": "V-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Field matching uses ordered substring tests. `cond_description` (L102) matches on `\"need\"` and is evaluated **second**. The natural answer *\"I need to change the deadline\"* matches it first and silently overwrites the problem statement with the new deadline text. Similar collisions: `\"date\"` (L167) matches \"update\"; `\"cost\"` (L180) matches \"cost centre\".",
+          "loc": "L101\u2013102, L167, L180",
+          "fix": "Replace substring matching with a closed list. See fix below."
+        },
+        {
+          "id": "V-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "After one successful field update the topic goes straight to Submit (L257\u2013259). The summary is never redisplayed and no second correction is possible. A user with two mistakes cannot fix both.",
+          "loc": "L251\u2013259",
+          "fix": "Loop back to `showSummary` after each update."
+        },
+        {
+          "id": "V-H4",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The escalation message promises *\"Let me connect you with the PMO team so they can help directly \u2014 they'll follow up on your request shortly\"* and then simply calls `EndDialog`. There is no transfer, no notification flow, no ticket. The user is told help is coming when nothing has been triggered.",
+          "loc": "L244\u2013249",
+          "fix": "Either invoke a real notification flow, or change the copy to state what actually happens. See fix below."
+        },
+        {
+          "id": "V-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Placeholder topic IDs in the choice comparison (`Untitled_uOl`, L56) and the hand-off target (`Untitled_Jsa`, L259).",
+          "loc": "L56, L259",
+          "fix": "Rename topic IDs; the L56 comparison must be updated in lockstep or the condition silently stops matching."
+        },
+        {
+          "id": "V-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The summary renders `{Global.problemStatementText}` (L21), never populated \u2014 see D-H1. \"Description\" is always blank in the review the user is asked to approve.",
+          "loc": "L21",
+          "fix": "Fixed by D-H1."
+        },
+        {
+          "id": "V-M3",
+          "sev": "Med",
+          "cat": "NITRO",
+          "issue": "The summary omits the governance classification. Per NITRO p.3 the classification is *\"shown to the requestor before they proceed\"*. It is not shown here, and C-H1 means it is never computed.",
+          "loc": "L17\u201329",
+          "fix": "Add the classification line once C-H1 lands."
+        },
+        {
+          "id": "V-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "No blank handling in the summary \u2014 unanswered fields render as bare labels with nothing after them.",
+          "loc": "L17\u201329",
+          "fix": "Wrap each in `Coalesce(..., \"(not provided)\")`."
+        },
+        {
+          "id": "V-M5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Topic.VarFieldToChange` is free text where a closed list of the ten summary fields is available.",
+          "loc": "L63\u201367",
+          "fix": "See V-H2 fix."
+        },
+        {
+          "id": "V-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`Global.VarSummaryApproved` is never reset on entry. If the user re-enters the topic after a prior approval, the stale `true` persists into `Submit`.",
+          "loc": "L252\u2013255",
+          "fix": "Set to `false` at the top of the topic."
+        },
+        {
+          "id": "V-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "Ten duplicated `SetVariable` + `markMatched` pairs, 129 lines.",
+          "loc": "L88\u2013216",
+          "fix": "Collapsed by the V-H2 fix."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 5,
+      "name": "Submit Intake Request for Workflow Processing",
+      "lines": 57,
+      "findings": [
+        {
+          "id": "S-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`value: Now()` has no `=` prefix, so it is a **literal string**, not a function call. `Global.varSubmissionTimestamp` stores the seven characters `Now()`. Any downstream date maths or Dataverse write of this value fails.",
+          "loc": "L21\u201322",
+          "fix": "`value: =Now()`"
+        },
+        {
+          "id": "S-H2",
+          "sev": "High",
+          "cat": "NITRO",
+          "issue": "Status is set to `\"Under PMO Review\"`. That value appears nowhere in the NITRO doc or the app. The doc (p.4) and the Power Apps source both use `PMO Review` (`nod_pr_status_choice.'PMO Review'`). Worse, p.4 sequences submission as `Submitted` first, with `PMO Review` reached only after the PMO Manager triages \u2014 this topic skips a lifecycle stage.",
+          "loc": "L18\u201319",
+          "fix": "`value: \"Submitted\"` and let PMO triage advance it. See fix below."
+        },
+        {
+          "id": "S-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The `modelDescription` promises to *\"invoke workflow processing, handle success or failure responses, and communicate the outcome to the user.\"* None of that exists: no `InvokeFlowAction`, no success/failure branch, no confirmation message. On the happy path the user is told nothing at all.",
+          "loc": "whole topic",
+          "fix": "Add the flow invoke and outcome handling. See fix below."
+        },
+        {
+          "id": "S-H4",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The missing-information branch sends a message, calls `CaptureNeed`, and then **ends**. It never returns to the submission check, so a user who fills the gap still has to restart.",
+          "loc": "L28\u201340",
+          "fix": "`GotoAction` back to `conditionGroup_AWafsy` after capture."
+        },
+        {
+          "id": "S-H5",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**The repair path creates a duplicate Dataverse request.** `CaptureNeed` is `Discover Business Need and Intake Requirements` (file 2), a full discovery topic \u2014 not a targeted field-repair dialog. Every entry into it unconditionally runs the create-request flow at file 2 L77\u201392, whose output `newrequestid` overwrites `Global.VarProjectIntakeRequestId`. So a submission missing one field spawns a second intake record and the original request ID is lost. File 2 then hands off to Classify (its L126), re-asking all eight classification questions.",
+          "loc": "L34\u201340",
+          "fix": "Do not reuse the discovery topic for repair. See fix below."
+        },
+        {
+          "id": "S-H6",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**The required-field guard can never be satisfied.** It tests `IsBlank(Global.problemStatementText)`, which is blank on every normal path (D-H1) \u2014 so the repair branch is *always* taken. The repair then binds its result to `Topic.problemStatementText` (S-M1), a different scope, leaving the global still blank. The condition is structurally unsatisfiable: no number of repair cycles can make it false.",
+          "loc": "L28, L40",
+          "fix": "Fix D-H1, and bind to `Global.problemStatementText`. See fix below."
+        },
+        {
+          "id": "S-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Output binds to `Topic.problemStatementText` \u2014 the only use of `Topic.` scope for this value anywhere in the agent, and it is not declared in `inputType`/`outputType`.",
+          "loc": "L40",
+          "fix": "Bind to `Global.problemStatementText`."
+        },
+        {
+          "id": "S-M2",
+          "sev": "Med",
+          "cat": "NITRO",
+          "issue": "Status is written to a Copilot Studio global only. The app stores it in the Dataverse choice column `'Project Intake Status'`. Nothing here persists \u2014 the status change is invisible to the PMO Queue.",
+          "loc": "L18\u201319",
+          "fix": "Patch Dataverse via flow, not just a global."
+        },
+        {
+          "id": "S-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Global.varSubmissionTimestamp` uses a lowercase `var` prefix, unlike the `Var`/bare conventions elsewhere, and is never read by any topic.",
+          "loc": "L21\u201322",
+          "fix": "Rename or remove."
+        },
+        {
+          "id": "S-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases.",
+          "loc": "L7",
+          "fix": "See \u00a710 CC-6."
+        },
+        {
+          "id": "S-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`=Global.VarSummaryApproved = true` \u2014 redundant comparison.",
+          "loc": "L13",
+          "fix": "`=Global.VarSummaryApproved`"
+        },
+        {
+          "id": "S-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`dialog: nod_NITROIntakeAgent.topic.Untitled_uOl` \u2014 placeholder ID.",
+          "loc": "L54",
+          "fix": "Rename the topic ID."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 6,
+      "name": "Generate Intake Audit Documentation",
+      "lines": 23,
+      "findings": [
+        {
+          "id": "A-H1",
+          "sev": "High",
+          "cat": "NITRO",
+          "issue": "**No audit record is written.** There is no `InvokeFlowAction`, no connector call, no Dataverse write \u2014 the topic sets one in-memory variable and ends. This is the topic `Submit` hands off to for the audit trail, so NITRO p.4's *\"every significant action is written to an append-only audit trail in Dataverse\"* is unmet on the submission path.",
+          "loc": "whole file",
+          "fix": "Add a Dataverse write. See fix below."
+        },
+        {
+          "id": "A-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The \"audit package\" contains **no request data**. It is a hardcoded paragraph describing the agent itself \u2014 its name, purpose, child agents, review areas. No title, problem statement, sponsor, category, status, requester or correlation ID. It is not traceability evidence for any request.",
+          "loc": "L16",
+          "fix": "Build from request variables. See fix below."
+        },
+        {
+          "id": "A-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`{System.CurrentTime}` sits inside a plain quoted string with no `=` prefix, so nothing is interpolated \u2014 the literal text `{System.CurrentTime}` is stored as the \"Review Date\". Separately, `System.CurrentTime` is not a documented Copilot Studio system variable; the correct call is `Now()`.",
+          "loc": "L16",
+          "fix": "`& Text(Now(), \"yyyy-mm-dd hh:mm\") &` inside an `=` expression."
+        },
+        {
+          "id": "A-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The user is told *\"Submitting NITRO audit package to Agent Auditor\"* \u2014 a statement that is false (nothing is submitted) and that exposes internal agent architecture to a requestor.",
+          "loc": "L20",
+          "fix": "Remove, or replace with a neutral confirmation once A-H1 is fixed."
+        },
+        {
+          "id": "A-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Global.NITROAuditPackage` is written and never read by any topic in the agent (verified across all 9 files).",
+          "loc": "L15",
+          "fix": "Consume it in the audit write, or drop the variable."
+        },
+        {
+          "id": "A-M3",
+          "sev": "Med",
+          "cat": "NITRO",
+          "issue": "No correlation-ID linkage. Neither `Global.auditCorrelationIdText` (set in `Initiate`) nor `Global.AuditCorrelationId` (set in the email topic) is referenced, so this package cannot be joined to the audit rows those topics create.",
+          "loc": "L13\u201316",
+          "fix": "Include the correlation ID. See fix below."
+        },
+        {
+          "id": "A-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "References an *\"Agent Auditor\"* child agent and *\"Child Agents:\"* in the payload. No such agent, topic, or connector exists anywhere in the branch.",
+          "loc": "L16",
+          "fix": "Remove the claim, or wire up the child agent."
+        },
+        {
+          "id": "A-M5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Global.NITROAuditPackage` uses neither the `Var` prefix nor the bare camelCase used elsewhere \u2014 a fourth naming convention. See \u00a710 CC-2.",
+          "loc": "L15",
+          "fix": "`Global.VarAuditPackage`."
+        },
+        {
+          "id": "A-M6",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases.",
+          "loc": "L7",
+          "fix": "See \u00a710 CC-6."
+        },
+        {
+          "id": "A-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`inputType: {}` \u2014 the topic accepts no request identifier, so it cannot target a specific request and is not reusable across the PMO review or email-intake paths.",
+          "loc": "L22\u201323",
+          "fix": "Accept `requestId` as input."
+        },
+        {
+          "id": "A-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "The payload is a single 600-character line using double spaces as pseudo-formatting. Unreadable in diffs and unmaintainable.",
+          "loc": "L16",
+          "fix": "Use a YAML block scalar."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 7,
+      "name": "Analyze Business Impact and Request Readiness",
+      "lines": 423,
+      "findings": [
+        {
+          "id": "B-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Hardcoded Dataverse org URL `https://orgceafc36e.crm.dynamics.com`. NITRO is entering UAT with Q3 2026 go-live (p.7); this breaks on every environment promotion and will silently point UAT at the dev org.",
+          "loc": "L16",
+          "fix": "Replace with an environment variable. See fix below."
+        },
+        {
+          "id": "B-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "No error handling on `InvokeConnectorAction`. If the Dataverse call fails, `Topic.VerifyPMOResult` is blank and `CountRows(Topic.VerifyPMOResult.value)` at L334 errors, dropping the user with no message.",
+          "loc": "L9\u201328, L334",
+          "fix": "Guard with `IsBlank` before the row count. See fix below."
+        },
+        {
+          "id": "B-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The report prints `{Global.problemStatementText}` (L407), but the lookup flow writes the description to `Global.VarProblemStatement` (L360). Different variables \u2014 **\"Description on file\" is always blank**, which is exactly the field a readiness review exists to assess.",
+          "loc": "L360, L407",
+          "fix": "Use one variable in both places."
+        },
+        {
+          "id": "B-H4",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`Global.VarProjectIntakeRequestId` receives the user's free-text *title or number* at L342, then the flow overwrites it with a real ID at L362. Because it is `Global.`, a failed lookup leaves search text sitting in the request-ID variable for every subsequent topic in the conversation.",
+          "loc": "L342, L362",
+          "fix": "Capture the search term into `Topic.VarRequestSearchTerm`. See fix below."
+        },
+        {
+          "id": "B-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The `MultipleMatches` branch says *\"Please enter the exact request number\"* and immediately calls `EndDialog`. The user is asked a question they are given no opportunity to answer.",
+          "loc": "L382\u2013392",
+          "fix": "`GotoAction` back to `question_RequestLookup`."
+        },
+        {
+          "id": "B-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`NotFound` dead-ends with no retry. A typo means restarting the topic.",
+          "loc": "L372\u2013380",
+          "fix": "Add a bounded retry loop."
+        },
+        {
+          "id": "B-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Raw JSON (`{Topic.MultipleMatchesJson}`) is dumped into the chat window.",
+          "loc": "L389",
+          "fix": "Have the flow return a formatted list, or render with `Concat`."
+        },
+        {
+          "id": "B-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The OData `$filter` is built by string concatenation on `System.User.Email` with no escaping. An address containing an apostrophe breaks the filter; more generally this is OData injection via an identity-derived value.",
+          "loc": "L13",
+          "fix": "Escape the value, or use a flow with a typed parameter."
+        },
+        {
+          "id": "B-M5",
+          "sev": "Med",
+          "cat": "NITRO",
+          "issue": "Binds `prismsynced` \u2192 `Global.varPrismSynced` and `requiresprism` \u2192 `Topic.varRequiresPrism`. NITRO p.7 places Prism at roadmap **#4**, post-launch and *\"contingent on API availability\"*, and this topic's own `modelDescription` forbids Prism work.",
+          "loc": "L363\u2013364",
+          "fix": "Remove until the Prism roadmap item is scheduled."
+        },
+        {
+          "id": "B-M6",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The \"Estimate Readiness Checklist\" is three hardcoded lines that all say *\"review description below\"*. No assessment is performed, contradicting the `modelDescription` promise of *\"structured recommendations.\"* Note file 8 implements a real version of this \u2014 see B-M12.",
+          "loc": "L401\u2013405",
+          "fix": "Port the Check1/Check2 logic from `Review Intake for PMO Governance Compliance:426\u2013450`."
+        },
+        {
+          "id": "B-M7",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`question_RequestLookup` is the only `Question` in the agent with no `interruptionPolicy`.",
+          "loc": "L340\u2013346",
+          "fix": "Add `interruptionPolicy: { allowInterruption: true }`."
+        },
+        {
+          "id": "B-M8",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Three naming conventions inside one binding block: `Topic.varMatchStatus`, `Topic.ProjectCategory`, `Global.varPrismSynced`.",
+          "loc": "L356\u2013365",
+          "fix": "Standardise \u2014 see \u00a710 CC-2."
+        },
+        {
+          "id": "B-M9",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The 320-line PMO verification block is duplicated verbatim in file 8.",
+          "loc": "L9\u2013328",
+          "fix": "Extract to a shared subtopic \u2014 see \u00a710 CC-4."
+        },
+        {
+          "id": "B-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "~300 lines of `dynamicOutputSchema` describing 40+ columns when `$select` requests only 5.",
+          "loc": "L27\u2013327",
+          "fix": "Trim to the selected columns."
+        },
+        {
+          "id": "B-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`Topic.ProjectCategory` and `Topic.SponsorName` are bound from the flow and never used.",
+          "loc": "L361, L365",
+          "fix": "Remove the bindings."
+        },
+        {
+          "id": "B-L3",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "Hardcoded `connectionReference` and `flowId` GUIDs.",
+          "loc": "L22\u201324, L367",
+          "fix": "Environment variables."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 8,
+      "name": "Review Intake for PMO Governance Compliance",
+      "lines": 509,
+      "findings": [
+        {
+          "id": "R-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**File truncated at line 509.** The readiness report is cut off mid-sentence, the topic has no `EndDialog`, and `inputType`/`outputType` are absent.",
+          "loc": "L509",
+          "fix": "Re-export the topic from Copilot Studio."
+        },
+        {
+          "id": "R-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**No `elseActions` on `conditionGroup_AccessCheck`.** A non-PMO, non-admin user gets complete silence \u2014 no access-denied message, no alternative. File 7 handles this correctly at its L414\u2013420; this file does not.",
+          "loc": "L336\u2013339",
+          "fix": "Add the denial branch. See fix below."
+        },
+        {
+          "id": "R-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "All fourteen `Topic.VarCheck1\u20267Label` / `Evidence` variables are computed (L426\u2013500) and **never rendered** \u2014 the report was truncated before reaching them. The entire governance assessment is discarded.",
+          "loc": "L426\u2013500",
+          "fix": "Restore the report body. See fix below."
+        },
+        {
+          "id": "R-H4",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The report prints `{Global.VarRequestTitle}` (L504), but the flow writes the title to `Topic.RequestTitle` (L376). The report shows a stale or blank title.",
+          "loc": "L376, L504",
+          "fix": "Bind the flow output to `Global.VarRequestTitle`."
+        },
+        {
+          "id": "R-H5",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Hardcoded Dataverse org URL \u2014 same as B-H1.",
+          "loc": "L16",
+          "fix": "See B-H1 fix."
+        },
+        {
+          "id": "R-H6",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Check 2 parses LLM output with `Find(\"|\", \u2026)`. The prompt asks for a pipe, but if the model omits it `Find` returns blank, making `Left(text, -1)` and `Mid(text, blank+1, \u2026)` error out mid-review with no guard.",
+          "loc": "L442\u2013449",
+          "fix": "Guard the delimiter. See fix below."
+        },
+        {
+          "id": "R-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Same `Global.VarProjectIntakeRequestId` overload as B-H4 \u2014 free-text search term written into the request-ID global.",
+          "loc": "L352",
+          "fix": "See B-H4 fix."
+        },
+        {
+          "id": "R-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Checks 3, 4, 5 and 7 are hardcoded to `\"Cannot assess\"` with evidence claiming the data *\"is not currently available in the intake record returned by lookup.\"* The data **is** collected \u2014 `VarScopeBoundaries`, `VarUseCases`, `VarSystemsAffected` and `VarSponsorName` are all captured in file 3. It is only the lookup flow that does not return them.",
+          "loc": "L451\u2013500",
+          "fix": "Extend the lookup flow to return these four columns, then implement the checks."
+        },
+        {
+          "id": "R-M3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Topic.MatchStatus` here vs `Topic.varMatchStatus` in file 7 \u2014 same flow output, two names.",
+          "loc": "L370",
+          "fix": "Standardise."
+        },
+        {
+          "id": "R-M4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`NotFound` and `MultipleMatches` dead-end, and raw JSON is shown to the user \u2014 identical to B-M1/B-M2/B-M3.",
+          "loc": "L390\u2013406",
+          "fix": "See B-M1 fix."
+        },
+        {
+          "id": "R-M5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "No error handling on the connector call.",
+          "loc": "L9\u2013328",
+          "fix": "See B-H2 fix."
+        },
+        {
+          "id": "R-M6",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The entire PMO verification block is duplicated from file 7.",
+          "loc": "L9\u2013333",
+          "fix": "See \u00a710 CC-4."
+        },
+        {
+          "id": "R-M7",
+          "sev": "Med",
+          "cat": "NITRO",
+          "issue": "Prism bindings (`prismsynced`, `requiresprism`) in an MVP topic.",
+          "loc": "L372, L377",
+          "fix": "See B-M5."
+        },
+        {
+          "id": "R-M8",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "OData filter string concatenation \u2014 same as B-M4.",
+          "loc": "L13",
+          "fix": "See B-M4."
+        },
+        {
+          "id": "R-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "Six flow outputs bound and never used: `Benefit`, `RevenueImpact`, `ITSystemsImpacted`, `ProjectCategory`, `SponsorName`, `RequestId`. Several are exactly what R-M2 says are unavailable.",
+          "loc": "L366\u2013379",
+          "fix": "Consume them in checks 3\u20137, or remove."
+        },
+        {
+          "id": "R-L2",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "~290 lines of `dynamicOutputSchema` bloat.",
+          "loc": "L27\u2013327",
+          "fix": "Trim to selected columns."
+        },
+        {
+          "id": "R-L3",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "`intent: {}` \u2014 no trigger phrases.",
+          "loc": "L7",
+          "fix": "See \u00a710 CC-6."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 9,
+      "name": "Process Automated Email-Based Intake Requests",
+      "lines": 22,
+      "findings": [
+        {
+          "id": "E-H1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "The topic is a stub. Its `modelDescription` promises to *\"Extract, structure, and normalize intake information from staged email data\"*; the body sets a correlation ID and ends. Nothing is extracted, structured, normalised, or persisted.",
+          "loc": "whole file",
+          "fix": "Implement, or remove from the branch until it is built."
+        },
+        {
+          "id": "E-H2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "`inputType` declares `senderEmail` and `stagingRecordId` \u2014 neither is read anywhere in the body. There is no `outputType`, so the calling flow receives nothing back and cannot tell success from failure.",
+          "loc": "L14\u201322",
+          "fix": "Consume the inputs; declare outputs. See fix below."
+        },
+        {
+          "id": "E-H3",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "Uses `OnRecognizedIntent` with `intent: {}` for what is by its own description an automation-only topic. With generative orchestration and no trigger phrases, the orchestrator can select this topic during a live chat \u2014 directly contradicting its instruction *\"do not invoke for chat conversations, direct user interactions.\"*",
+          "loc": "L5\u20137",
+          "fix": "Trigger from the flow via `BeginDialog` and keep it out of orchestration. See fix below."
+        },
+        {
+          "id": "E-M1",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Global.AuditCorrelationId` here vs `Global.auditCorrelationIdText` in file 1 \u2014 two variables, one concept, never reconciled.",
+          "loc": "L11",
+          "fix": "Standardise on `Global.AuditCorrelationId`."
+        },
+        {
+          "id": "E-M2",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`Text(Now())` as a correlation ID \u2014 same defect as I-H3.",
+          "loc": "L12",
+          "fix": "`value: =GUID()`"
+        },
+        {
+          "id": "E-L1",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "No `EndDialog`.",
+          "loc": "L13",
+          "fix": "Add one."
+        }
+      ],
+      "cross": false
+    },
+    {
+      "num": 10,
+      "name": "Cross-cutting findings",
+      "lines": null,
+      "findings": [
+        {
+          "id": "CC-1",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**No system topics and no agent manifest anywhere in the branch.** There is no `Fallback`, `On Error`, `Escalate`, `Conversation Start`, or `Multiple Topics Matched` topic. The agent has no global error handling, so every dead end catalogued above terminates the conversation in silence rather than falling back.",
+          "loc": "branch-wide",
+          "fix": "Export the system topics and customise `Fallback` and `On Error` at minimum."
+        },
+        {
+          "id": "CC-2",
+          "sev": "High",
+          "cat": "BP",
+          "issue": "**Four competing names for the problem statement**, so it never survives a topic hand-off. Agent-wide there is exactly **one** unconditional write to `Global.problemStatementText` \u2014 file 1 L47, binding file 2's declared-but-never-assigned output, so it writes blank. The only real write is file 4 L106, reachable solely if a user opts to correct the description. Meanwhile file 2 writes `Global.problemDescription` (read nowhere), file 7's flow writes `Global.VarProblemStatement`, and file 8 uses `Topic.ProblemStatement`. Casing collides too: `Var` prefix, lowercase `var`, bare camelCase and bare PascalCase all appear, sometimes in one binding block.",
+          "loc": "files 1\u20135, 7, 8",
+          "fix": "Standardise on `Global.problemStatementText`; adopt one casing convention agent-wide."
+        },
+        {
+          "id": "CC-3",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Topic IDs bear no relation to display names, and three remain auto-generated placeholders (`Untitled`, `Untitled_uOl`, `Untitled_Jsa`). Two more are opaque (`CaptureNeed` \u2192 *Discover Business Need*, `GenerateAuditPackage` \u2192 *Generate Intake Audit Documentation*) \u2014 resolvable only by asking the owner. `Validate Intake Summary Before Submission:56` embeds one placeholder in a Power Fx choice comparison, so renaming requires a coordinated edit or the condition silently stops matching.",
+          "loc": "files 1\u20135",
+          "fix": "Rename topic IDs to match display names; update the L56 comparison in the same change."
+        },
+        {
+          "id": "CC-4",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "The PMO verification block \u2014 `InvokeConnectorAction` plus its `dynamicOutputSchema` \u2014 is duplicated near-verbatim between files 7 and 8: **640 of those two files' 932 lines**. Any change to the role model must be made twice.",
+          "loc": "file 7 L9\u2013328, file 8 L9\u2013328",
+          "fix": "Extract to a single `VerifyPMOAccess` subtopic returning `isVerifiedPMO` as a boolean, and `BeginDialog` into it from both."
+        },
+        {
+          "id": "CC-5",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Environment-specific values hardcoded throughout: one Dataverse org URL (\u00d72), one connection reference GUID (\u00d72), and three distinct flow GUIDs. None is parameterised. There is no working ALM path from dev to UAT to production, and NITRO is entering UAT now with Q3 2026 go-live (p.7).",
+          "loc": "files 1, 2, 6, 7, 8",
+          "fix": "Move every GUID and URL to Power Platform environment variables."
+        },
+        {
+          "id": "CC-6",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "`intent: {}` on **all nine topics** \u2014 the agent has zero trigger phrases. Routing depends entirely on generative orchestration over `modelDescription`. The descriptions are well written and mutually exclusive, which mitigates this, but there is no deterministic fallback if orchestration is disabled or misroutes, and no way to test routing coverage.",
+          "loc": "all files, L7",
+          "fix": "Add 5\u201310 trigger phrases per topic as a deterministic floor."
+        },
+        {
+          "id": "CC-7",
+          "sev": "Med",
+          "cat": "BP",
+          "issue": "Two correlation-ID variables (`Global.auditCorrelationIdText`, `Global.AuditCorrelationId`), both assigned `Text(Now())`, never joined. Neither is a GUID; both collide under concurrent use and are locale-dependent. Audit rows written by file 1 cannot be correlated with the package built by file 6.",
+          "loc": "file 1 L18, file 6, file 9 L11",
+          "fix": "One variable, `Global.AuditCorrelationId`, assigned `=GUID()`."
+        },
+        {
+          "id": "CC-10",
+          "sev": "Low",
+          "cat": "NITRO",
+          "issue": "The status `Rejected` appears nowhere in the agent or the app source, though the NITRO status model (p.4) defines it as a terminal state.",
+          "loc": "branch-wide",
+          "fix": "Confirm rejection is handled somewhere in the solution."
+        },
+        {
+          "id": "CC-8",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "No file carries a `.yaml` or `.yml` extension. Editors, YAML language servers, and CI linting all skip them \u2014 which is why the truncation in file 8 (R-H1) went unnoticed.",
+          "loc": "all files",
+          "fix": "Rename to `*.yaml` and add a YAML lint step in CI."
+        },
+        {
+          "id": "CC-9",
+          "sev": "Low",
+          "cat": "BP",
+          "issue": "An empty 1-byte file named `AI Topic` sits at the repo root.",
+          "loc": "`/AI Topic`",
+          "fix": "Delete, or move into `Topics/` if it was meant to be a real topic."
+        }
+      ],
+      "cross": true
+    }
+  ]
+}

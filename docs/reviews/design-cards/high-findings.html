@@ -1,0 +1,173 @@
+<!-- @dsCard group="Review" name="High findings" subtitle="All 37, every file" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NITRO review — High findings</title>
+<style>
+:root{
+  --ground:#ffffff; --frame:#ffffff; --sunk:#f4f4f5; --sunk2:#ebebed;
+  --line:#e3e3e6; --line-soft:#efeff1;
+  --ink:#09090b; --muted:#52525b; --faint:#9b9ba3;
+  --hi:#b3200f; --hi-bg:#fdeceb; --hi-line:#f2c9c5;
+  --md:#9a5b00; --md-bg:#fdf3e2; --md-line:#f0dcb6;
+  --lo:#55555f; --lo-bg:#f1f1f3; --lo-line:#dededf;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+    --line:#28282e; --line-soft:#1e1e22;
+    --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+    --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+    --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+    --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+  --line:#28282e; --line-soft:#1e1e22;
+  --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+  --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+  --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+  --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1140px;margin:0 auto;padding:48px 28px 90px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);
+  padding:1px 5px;border-radius:4px;white-space:nowrap}
+em{font-style:italic}
+
+/* header */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:660;letter-spacing:-.032em;line-height:1.04;
+  margin:0 0 14px;text-wrap:balance;max-width:17ch}
+.lede{font-size:16.5px;color:var(--muted);margin:0;max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin:28px 0 0;border:1px solid var(--line);
+  border-radius:9px;overflow:hidden}
+.facts div{flex:1 1 150px;padding:12px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:none}
+.facts dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-weight:650;margin:0 0 2px}
+.facts dd{margin:0;font-size:14.5px;font-weight:600;font-family:var(--mono)}
+
+/* severity summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-top:38px}
+.sv{border:1px solid var(--line);border-radius:9px;padding:16px 18px;background:var(--frame)}
+.sv .n{font-size:38px;font-weight:680;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.sv .k{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;
+  margin-top:7px;color:var(--muted)}
+.sv.h .n{color:var(--hi)} .sv.m .n{color:var(--md)} .sv.l .n{color:var(--lo)}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:16px;background:var(--sunk)}
+.bar i{display:block}
+.bar .bh{background:var(--hi)} .bar .bm{background:var(--md)} .bar .bl{background:var(--lo)}
+
+/* priorities */
+h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);margin:52px 0 16px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.prio{display:flex;flex-direction:column;gap:12px}
+.pr{display:flex;gap:16px;border:1px solid var(--line);border-radius:9px;padding:17px 19px;
+  background:var(--frame)}
+.pr .rank{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--faint);
+  flex:none;width:22px;padding-top:2px}
+.pr h3{margin:0 0 5px;font-size:15.5px;font-weight:650;letter-spacing:-.012em}
+.pr p{margin:0;font-size:14px;color:var(--muted)}
+.warnbox{border:1px solid var(--md-line);background:var(--md-bg);border-radius:9px;
+  padding:15px 18px;margin-top:14px;font-size:14px}
+.warnbox strong{color:var(--md)}
+
+/* graph */
+.graphwrap{border:1px solid var(--line);border-radius:9px;background:var(--frame);
+  padding:14px 10px;overflow-x:auto}
+.graph{display:block;width:100%;min-width:720px;height:auto}
+.graph .nodes rect{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+.graph .nodes rect.hot{fill:var(--md-bg);stroke:var(--md-line)}
+.graph .lbl text{fill:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:620;
+  text-anchor:middle}
+.graph .lbl text.sm{fill:var(--faint);font-family:var(--mono);font-size:9.5px;font-weight:400}
+.graph .edges path{fill:none;stroke:var(--faint);stroke-width:1.4}
+.graph .edges path.warn{stroke:var(--md);stroke-width:1.8}
+.graph .edges path.dead{stroke:var(--hi);stroke-dasharray:4 3}
+.graph .ahead{fill:var(--faint)} .graph .ahead-warn{fill:var(--md)}
+.graph .warn-lbl{fill:var(--md);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:middle}
+.graph .dead-lbl{fill:var(--hi);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:start}
+.graph text.sm.warn-lbl,.graph text.sm.dead-lbl{font-family:var(--mono);font-size:9.5px;
+  font-weight:400}
+
+/* toolbar */
+.bar-tools{position:sticky;top:0;z-index:20;background:var(--ground);
+  border-bottom:1px solid var(--line);padding:12px 0;margin:44px 0 0;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{font:inherit;font-size:12.5px;font-weight:620;padding:5px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--frame);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sunk2);color:var(--ink);border-color:var(--faint)}
+.chip.h[aria-pressed="true"]{background:var(--hi-bg);color:var(--hi);border-color:var(--hi-line)}
+.chip.m[aria-pressed="true"]{background:var(--md-bg);color:var(--md);border-color:var(--md-line)}
+.chip.l[aria-pressed="true"]{background:var(--lo-bg);color:var(--lo);border-color:var(--lo-line)}
+.chip:focus-visible,#q:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#q{font:inherit;font-size:13px;padding:6px 12px;border-radius:7px;border:1px solid var(--line);
+  background:var(--frame);color:var(--ink);min-width:210px;flex:1 1 210px;max-width:340px}
+#q::placeholder{color:var(--faint)}
+.count{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:auto}
+
+/* files */
+.file{margin-top:34px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:var(--frame);scroll-margin-top:66px}
+h2{scroll-margin-top:66px}
+.fhead{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;
+  flex-wrap:wrap;gap:10px;align-items:baseline}
+.fname{font-family:var(--mono);font-size:14px;font-weight:620;letter-spacing:-.01em}
+.fmeta{font-size:12px;color:var(--faint);font-family:var(--mono)}
+.pips{margin-left:auto;display:flex;gap:5px;align-items:center}
+.pip{font-family:var(--mono);font-size:11px;font-weight:650;padding:2px 8px;border-radius:5px}
+.pip.h{background:var(--hi-bg);color:var(--hi)}
+.pip.m{background:var(--md-bg);color:var(--md)}
+.pip.l{background:var(--lo-bg);color:var(--lo)}
+.rows{display:flex;flex-direction:column}
+.f{display:grid;grid-template-columns:74px 1fr 132px;gap:0 16px;padding:14px 18px 14px 16px;
+  border-top:1px solid var(--line-soft);border-left:3px solid transparent}
+.f:first-child{border-top:none}
+.f.h{border-left-color:var(--hi)} .f.m{border-left-color:var(--md)}
+.f.l{border-left-color:var(--lo-line)}
+.f .id{font-family:var(--mono);font-size:11.5px;font-weight:650;letter-spacing:.02em}
+.f.h .id{color:var(--hi)} .f.m .id{color:var(--md)} .f.l .id{color:var(--lo)}
+.f .tag{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);
+  margin-top:3px;letter-spacing:.05em}
+.f .issue{font-size:14px}
+.f .fix{font-size:13px;color:var(--muted);margin-top:7px;padding-top:7px;
+  border-top:1px dashed var(--line)}
+.f .fix b{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--faint);
+  text-transform:uppercase;font-weight:650;display:block;margin-bottom:2px}
+.f .loc{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right}
+@media (max-width:720px){
+  .f{grid-template-columns:1fr;gap:6px}
+  .f .loc{text-align:left}
+}
+.empty{padding:30px 18px;text-align:center;color:var(--faint);font-size:14px}
+
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--faint)}
+footer a{color:var(--muted)}
+
+@media print{
+  .bar-tools{display:none}
+  .page{max-width:none;padding:0}
+  .file,.pr,.sv,.graphwrap{break-inside:avoid}
+  .f{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page" style="padding:28px 24px"><h2 style="margin-top:0">High severity · 37</h2><section class="file"><div class="rows"><div class="f h"><div><span class="id">I-H1</span><span class="tag">NITRO</span></div><div><div class="issue">The audit flow&#x27;s <code>success</code> output is bound to <code>Global.VarSuccess</code> and then never read. An audit write can fail silently. NITRO p.4 requires <em>every significant action</em> to be written to the append-only trail; intake start is currently best-effort.</div></div><div class="loc">L34–37</div></div><div class="f h"><div><span class="id">I-H2</span><span class="tag">BP</span></div><div><div class="issue"><code>Global.auditCorrelationIdText = Text(Now())</code> is not a correlation ID. Two users starting intake in the same second collide, and the value is locale-dependent, so audit rows cannot be reliably joined.</div></div><div class="loc">L18–19</div></div><div class="f h"><div><span class="id">D-H1</span><span class="tag">BP</span></div><div><div class="issue"><strong>The captured description is lost at the topic boundary.</strong> This topic writes <code>Global.problemDescription</code>. Its <code>outputType</code> declares <code>problemStatementText</code> — which is never assigned. Four downstream topics read <code>Global.problemStatementText</code>. The user&#x27;s answer never reaches classification, summary, or submission.</div></div><div class="loc">L18, L63, L134–139</div></div><div class="f h"><div><span class="id">D-H2</span><span class="tag">BP</span></div><div><div class="issue"><code>dialog: nod_NITROIntakeAgent.topic.Untitled</code> — placeholder topic ID as the success hand-off.</div></div><div class="loc">L126</div></div><div class="f h"><div><span class="id">D-H3</span><span class="tag">BP</span></div><div><div class="issue">The probe counter is dead logic. <code>Global.NeedProbeCount</code> is set to <code>0</code> at L44, then tested <code>&lt; 1</code> at L50 — always true. Worse, the re-prompt at L57–69 overwrites <code>problemDescription</code> and is never re-validated, so a second short answer passes straight through. The guard achieves nothing.</div></div><div class="loc">L40–69</div></div><div class="f h"><div><span class="id">C-H1</span><span class="tag">NITRO</span></div><div><div class="issue"><strong>The NITRO governance gate is not implemented.</strong> p.3 specifies a five-question gate producing <code>Just Do It</code> / <code>PMO Triage</code> / <code>Steering Committee</code>. This topic asks eight <em>different</em> free-text questions and never derives a classification. Nothing downstream can route by governance path, and the Power Apps side (<code>&quot;PMO Triage&quot;</code> ×12) expects one.</div></div><div class="loc">whole topic</div></div><div class="f h"><div><span class="id">C-H2</span><span class="tag">BP</span></div><div><div class="issue">Filename says <strong>&quot;Clarify&quot;</strong>, <code>modelDisplayName</code> says <strong>&quot;Classify&quot;</strong>. Two different names for one topic makes it unsearchable and ambiguous in review.</div></div><div class="loc">L2 vs filename</div></div><div class="f h"><div><span class="id">C-H3</span><span class="tag">BP</span></div><div><div class="issue">Reads <code>Global.problemStatementText</code> at L12, which no topic writes (see D-H1). The generated title is derived from a blank string, so every request gets a meaningless title.</div></div><div class="loc">L12</div></div><div class="f h"><div><span class="id">C-H4</span><span class="tag">BP</span></div><div><div class="issue"><code>dialog: nod_NITROIntakeAgent.topic.Untitled_uOl</code> — placeholder topic ID.</div></div><div class="loc">L108</div></div><div class="f h"><div><span class="id">V-H1</span><span class="tag">BP</span></div><div><div class="issue"><strong>Answering &quot;Yes, looks good&quot; is a dead end.</strong> <code>branchOnConfirm</code> has a single condition for <code>No</code> and <strong>no <code>elseActions</code></strong>. The <code>Yes</code> path falls off the end of the topic. <code>Global.VarSummaryApproved = true</code> and the hand-off to Submit are both nested inside the <em>No</em> branch (L251–259), so the only route to submission is to say &quot;No&quot; and then successfully change a field. The happy path cannot submit a request.</div></div><div class="loc">L52–56, L251–259</div></div><div class="f h"><div><span class="id">V-H2</span><span class="tag">BP</span></div><div><div class="issue">Field matching uses ordered substring tests. <code>cond_description</code> (L102) matches on <code>&quot;need&quot;</code> and is evaluated <strong>second</strong>. The natural answer <em>&quot;I need to change the deadline&quot;</em> matches it first and silently overwrites the problem statement with the new deadline text. Similar collisions: <code>&quot;date&quot;</code> (L167) matches &quot;update&quot;; <code>&quot;cost&quot;</code> (L180) matches &quot;cost centre&quot;.</div></div><div class="loc">L101–102, L167, L180</div></div><div class="f h"><div><span class="id">V-H3</span><span class="tag">BP</span></div><div><div class="issue">After one successful field update the topic goes straight to Submit (L257–259). The summary is never redisplayed and no second correction is possible. A user with two mistakes cannot fix both.</div></div><div class="loc">L251–259</div></div><div class="f h"><div><span class="id">V-H4</span><span class="tag">BP</span></div><div><div class="issue">The escalation message promises <em>&quot;Let me connect you with the PMO team so they can help directly — they&#x27;ll follow up on your request shortly&quot;</em> and then simply calls <code>EndDialog</code>. There is no transfer, no notification flow, no ticket. The user is told help is coming when nothing has been triggered.</div></div><div class="loc">L244–249</div></div><div class="f h"><div><span class="id">S-H1</span><span class="tag">BP</span></div><div><div class="issue"><code>value: Now()</code> has no <code>=</code> prefix, so it is a <strong>literal string</strong>, not a function call. <code>Global.varSubmissionTimestamp</code> stores the seven characters <code>Now()</code>. Any downstream date maths or Dataverse write of this value fails.</div></div><div class="loc">L21–22</div></div><div class="f h"><div><span class="id">S-H2</span><span class="tag">NITRO</span></div><div><div class="issue">Status is set to <code>&quot;Under PMO Review&quot;</code>. That value appears nowhere in the NITRO doc or the app. The doc (p.4) and the Power Apps source both use <code>PMO Review</code> (<code>nod_pr_status_choice.&#x27;PMO Review&#x27;</code>). Worse, p.4 sequences submission as <code>Submitted</code> first, with <code>PMO Review</code> reached only after the PMO Manager triages — this topic skips a lifecycle stage.</div></div><div class="loc">L18–19</div></div><div class="f h"><div><span class="id">S-H3</span><span class="tag">BP</span></div><div><div class="issue">The <code>modelDescription</code> promises to <em>&quot;invoke workflow processing, handle success or failure responses, and communicate the outcome to the user.&quot;</em> None of that exists: no <code>InvokeFlowAction</code>, no success/failure branch, no confirmation message. On the happy path the user is told nothing at all.</div></div><div class="loc">whole topic</div></div><div class="f h"><div><span class="id">S-H4</span><span class="tag">BP</span></div><div><div class="issue">The missing-information branch sends a message, calls <code>CaptureNeed</code>, and then <strong>ends</strong>. It never returns to the submission check, so a user who fills the gap still has to restart.</div></div><div class="loc">L28–40</div></div><div class="f h"><div><span class="id">S-H5</span><span class="tag">BP</span></div><div><div class="issue"><strong>The repair path creates a duplicate Dataverse request.</strong> <code>CaptureNeed</code> is <code>Discover Business Need and Intake Requirements</code> (file 2), a full discovery topic — not a targeted field-repair dialog. Every entry into it unconditionally runs the create-request flow at file 2 L77–92, whose output <code>newrequestid</code> overwrites <code>Global.VarProjectIntakeRequestId</code>. So a submission missing one field spawns a second intake record and the original request ID is lost. File 2 then hands off to Classify (its L126), re-asking all eight classification questions.</div></div><div class="loc">L34–40</div></div><div class="f h"><div><span class="id">S-H6</span><span class="tag">BP</span></div><div><div class="issue"><strong>The required-field guard can never be satisfied.</strong> It tests <code>IsBlank(Global.problemStatementText)</code>, which is blank on every normal path (D-H1) — so the repair branch is <em>always</em> taken. The repair then binds its result to <code>Topic.problemStatementText</code> (S-M1), a different scope, leaving the global still blank. The condition is structurally unsatisfiable: no number of repair cycles can make it false.</div></div><div class="loc">L28, L40</div></div><div class="f h"><div><span class="id">A-H1</span><span class="tag">NITRO</span></div><div><div class="issue"><strong>No audit record is written.</strong> There is no <code>InvokeFlowAction</code>, no connector call, no Dataverse write — the topic sets one in-memory variable and ends. This is the topic <code>Submit</code> hands off to for the audit trail, so NITRO p.4&#x27;s <em>&quot;every significant action is written to an append-only audit trail in Dataverse&quot;</em> is unmet on the submission path.</div></div><div class="loc">whole file</div></div><div class="f h"><div><span class="id">A-H2</span><span class="tag">BP</span></div><div><div class="issue">The &quot;audit package&quot; contains <strong>no request data</strong>. It is a hardcoded paragraph describing the agent itself — its name, purpose, child agents, review areas. No title, problem statement, sponsor, category, status, requester or correlation ID. It is not traceability evidence for any request.</div></div><div class="loc">L16</div></div><div class="f h"><div><span class="id">A-H3</span><span class="tag">BP</span></div><div><div class="issue"><code>{System.CurrentTime}</code> sits inside a plain quoted string with no <code>=</code> prefix, so nothing is interpolated — the literal text <code>{System.CurrentTime}</code> is stored as the &quot;Review Date&quot;. Separately, <code>System.CurrentTime</code> is not a documented Copilot Studio system variable; the correct call is <code>Now()</code>.</div></div><div class="loc">L16</div></div><div class="f h"><div><span class="id">B-H1</span><span class="tag">BP</span></div><div><div class="issue">Hardcoded Dataverse org URL <code>https://orgceafc36e.crm.dynamics.com</code>. NITRO is entering UAT with Q3 2026 go-live (p.7); this breaks on every environment promotion and will silently point UAT at the dev org.</div></div><div class="loc">L16</div></div><div class="f h"><div><span class="id">B-H2</span><span class="tag">BP</span></div><div><div class="issue">No error handling on <code>InvokeConnectorAction</code>. If the Dataverse call fails, <code>Topic.VerifyPMOResult</code> is blank and <code>CountRows(Topic.VerifyPMOResult.value)</code> at L334 errors, dropping the user with no message.</div></div><div class="loc">L9–28, L334</div></div><div class="f h"><div><span class="id">B-H3</span><span class="tag">BP</span></div><div><div class="issue">The report prints <code>{Global.problemStatementText}</code> (L407), but the lookup flow writes the description to <code>Global.VarProblemStatement</code> (L360). Different variables — <strong>&quot;Description on file&quot; is always blank</strong>, which is exactly the field a readiness review exists to assess.</div></div><div class="loc">L360, L407</div></div><div class="f h"><div><span class="id">B-H4</span><span class="tag">BP</span></div><div><div class="issue"><code>Global.VarProjectIntakeRequestId</code> receives the user&#x27;s free-text <em>title or number</em> at L342, then the flow overwrites it with a real ID at L362. Because it is <code>Global.</code>, a failed lookup leaves search text sitting in the request-ID variable for every subsequent topic in the conversation.</div></div><div class="loc">L342, L362</div></div><div class="f h"><div><span class="id">R-H1</span><span class="tag">BP</span></div><div><div class="issue"><strong>File truncated at line 509.</strong> The readiness report is cut off mid-sentence, the topic has no <code>EndDialog</code>, and <code>inputType</code>/<code>outputType</code> are absent.</div></div><div class="loc">L509</div></div><div class="f h"><div><span class="id">R-H2</span><span class="tag">BP</span></div><div><div class="issue"><strong>No <code>elseActions</code> on <code>conditionGroup_AccessCheck</code>.</strong> A non-PMO, non-admin user gets complete silence — no access-denied message, no alternative. File 7 handles this correctly at its L414–420; this file does not.</div></div><div class="loc">L336–339</div></div><div class="f h"><div><span class="id">R-H3</span><span class="tag">BP</span></div><div><div class="issue">All fourteen <code>Topic.VarCheck1…7Label</code> / <code>Evidence</code> variables are computed (L426–500) and <strong>never rendered</strong> — the report was truncated before reaching them. The entire governance assessment is discarded.</div></div><div class="loc">L426–500</div></div><div class="f h"><div><span class="id">R-H4</span><span class="tag">BP</span></div><div><div class="issue">The report prints <code>{Global.VarRequestTitle}</code> (L504), but the flow writes the title to <code>Topic.RequestTitle</code> (L376). The report shows a stale or blank title.</div></div><div class="loc">L376, L504</div></div><div class="f h"><div><span class="id">R-H5</span><span class="tag">BP</span></div><div><div class="issue">Hardcoded Dataverse org URL — same as B-H1.</div></div><div class="loc">L16</div></div><div class="f h"><div><span class="id">R-H6</span><span class="tag">BP</span></div><div><div class="issue">Check 2 parses LLM output with <code>Find(&quot;|&quot;, …)</code>. The prompt asks for a pipe, but if the model omits it <code>Find</code> returns blank, making <code>Left(text, -1)</code> and <code>Mid(text, blank+1, …)</code> error out mid-review with no guard.</div></div><div class="loc">L442–449</div></div><div class="f h"><div><span class="id">E-H1</span><span class="tag">BP</span></div><div><div class="issue">The topic is a stub. Its <code>modelDescription</code> promises to <em>&quot;Extract, structure, and normalize intake information from staged email data&quot;</em>; the body sets a correlation ID and ends. Nothing is extracted, structured, normalised, or persisted.</div></div><div class="loc">whole file</div></div><div class="f h"><div><span class="id">E-H2</span><span class="tag">BP</span></div><div><div class="issue"><code>inputType</code> declares <code>senderEmail</code> and <code>stagingRecordId</code> — neither is read anywhere in the body. There is no <code>outputType</code>, so the calling flow receives nothing back and cannot tell success from failure.</div></div><div class="loc">L14–22</div></div><div class="f h"><div><span class="id">E-H3</span><span class="tag">BP</span></div><div><div class="issue">Uses <code>OnRecognizedIntent</code> with <code>intent: {}</code> for what is by its own description an automation-only topic. With generative orchestration and no trigger phrases, the orchestrator can select this topic during a live chat — directly contradicting its instruction <em>&quot;do not invoke for chat conversations, direct user interactions.&quot;</em></div></div><div class="loc">L5–7</div></div><div class="f h"><div><span class="id">CC-1</span><span class="tag">BP</span></div><div><div class="issue"><strong>No system topics and no agent manifest anywhere in the branch.</strong> There is no <code>Fallback</code>, <code>On Error</code>, <code>Escalate</code>, <code>Conversation Start</code>, or <code>Multiple Topics Matched</code> topic. The agent has no global error handling, so every dead end catalogued above terminates the conversation in silence rather than falling back.</div></div><div class="loc">branch-wide</div></div><div class="f h"><div><span class="id">CC-2</span><span class="tag">BP</span></div><div><div class="issue"><strong>Four competing names for the problem statement</strong>, so it never survives a topic hand-off. Agent-wide there is exactly <strong>one</strong> unconditional write to <code>Global.problemStatementText</code> — file 1 L47, binding file 2&#x27;s declared-but-never-assigned output, so it writes blank. The only real write is file 4 L106, reachable solely if a user opts to correct the description. Meanwhile file 2 writes <code>Global.problemDescription</code> (read nowhere), file 7&#x27;s flow writes <code>Global.VarProblemStatement</code>, and file 8 uses <code>Topic.ProblemStatement</code>. Casing collides too: <code>Var</code> prefix, lowercase <code>var</code>, bare camelCase and bare PascalCase all appear, sometimes in one binding block.</div></div><div class="loc">files 1–5, 7, 8</div></div></div></section></div>
+</body>
+</html>

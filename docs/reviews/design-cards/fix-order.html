@@ -1,0 +1,173 @@
+<!-- @dsCard group="Review" name="Fix in order" subtitle="Top 3 priorities and the sequencing constraint" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NITRO review — Fix in order</title>
+<style>
+:root{
+  --ground:#ffffff; --frame:#ffffff; --sunk:#f4f4f5; --sunk2:#ebebed;
+  --line:#e3e3e6; --line-soft:#efeff1;
+  --ink:#09090b; --muted:#52525b; --faint:#9b9ba3;
+  --hi:#b3200f; --hi-bg:#fdeceb; --hi-line:#f2c9c5;
+  --md:#9a5b00; --md-bg:#fdf3e2; --md-line:#f0dcb6;
+  --lo:#55555f; --lo-bg:#f1f1f3; --lo-line:#dededf;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+    --line:#28282e; --line-soft:#1e1e22;
+    --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+    --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+    --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+    --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0a0a0b; --frame:#131316; --sunk:#17171a; --sunk2:#202024;
+  --line:#28282e; --line-soft:#1e1e22;
+  --ink:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
+  --hi:#f98b7d; --hi-bg:#2a1310; --hi-line:#4a221c;
+  --md:#e8b45f; --md-bg:#291d09; --md-line:#463314;
+  --lo:#a1a1aa; --lo-bg:#1d1d21; --lo-line:#2e2e34;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1140px;margin:0 auto;padding:48px 28px 90px}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);
+  padding:1px 5px;border-radius:4px;white-space:nowrap}
+em{font-style:italic}
+
+/* header */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 14px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:660;letter-spacing:-.032em;line-height:1.04;
+  margin:0 0 14px;text-wrap:balance;max-width:17ch}
+.lede{font-size:16.5px;color:var(--muted);margin:0;max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin:28px 0 0;border:1px solid var(--line);
+  border-radius:9px;overflow:hidden}
+.facts div{flex:1 1 150px;padding:12px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:none}
+.facts dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-weight:650;margin:0 0 2px}
+.facts dd{margin:0;font-size:14.5px;font-weight:600;font-family:var(--mono)}
+
+/* severity summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-top:38px}
+.sv{border:1px solid var(--line);border-radius:9px;padding:16px 18px;background:var(--frame)}
+.sv .n{font-size:38px;font-weight:680;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.sv .k{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;
+  margin-top:7px;color:var(--muted)}
+.sv.h .n{color:var(--hi)} .sv.m .n{color:var(--md)} .sv.l .n{color:var(--lo)}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:16px;background:var(--sunk)}
+.bar i{display:block}
+.bar .bh{background:var(--hi)} .bar .bm{background:var(--md)} .bar .bl{background:var(--lo)}
+
+/* priorities */
+h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);margin:52px 0 16px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.prio{display:flex;flex-direction:column;gap:12px}
+.pr{display:flex;gap:16px;border:1px solid var(--line);border-radius:9px;padding:17px 19px;
+  background:var(--frame)}
+.pr .rank{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--faint);
+  flex:none;width:22px;padding-top:2px}
+.pr h3{margin:0 0 5px;font-size:15.5px;font-weight:650;letter-spacing:-.012em}
+.pr p{margin:0;font-size:14px;color:var(--muted)}
+.warnbox{border:1px solid var(--md-line);background:var(--md-bg);border-radius:9px;
+  padding:15px 18px;margin-top:14px;font-size:14px}
+.warnbox strong{color:var(--md)}
+
+/* graph */
+.graphwrap{border:1px solid var(--line);border-radius:9px;background:var(--frame);
+  padding:14px 10px;overflow-x:auto}
+.graph{display:block;width:100%;min-width:720px;height:auto}
+.graph .nodes rect{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+.graph .nodes rect.hot{fill:var(--md-bg);stroke:var(--md-line)}
+.graph .lbl text{fill:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:620;
+  text-anchor:middle}
+.graph .lbl text.sm{fill:var(--faint);font-family:var(--mono);font-size:9.5px;font-weight:400}
+.graph .edges path{fill:none;stroke:var(--faint);stroke-width:1.4}
+.graph .edges path.warn{stroke:var(--md);stroke-width:1.8}
+.graph .edges path.dead{stroke:var(--hi);stroke-dasharray:4 3}
+.graph .ahead{fill:var(--faint)} .graph .ahead-warn{fill:var(--md)}
+.graph .warn-lbl{fill:var(--md);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:middle}
+.graph .dead-lbl{fill:var(--hi);font-family:var(--sans);font-size:11.5px;font-weight:640;
+  text-anchor:start}
+.graph text.sm.warn-lbl,.graph text.sm.dead-lbl{font-family:var(--mono);font-size:9.5px;
+  font-weight:400}
+
+/* toolbar */
+.bar-tools{position:sticky;top:0;z-index:20;background:var(--ground);
+  border-bottom:1px solid var(--line);padding:12px 0;margin:44px 0 0;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{font:inherit;font-size:12.5px;font-weight:620;padding:5px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--frame);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sunk2);color:var(--ink);border-color:var(--faint)}
+.chip.h[aria-pressed="true"]{background:var(--hi-bg);color:var(--hi);border-color:var(--hi-line)}
+.chip.m[aria-pressed="true"]{background:var(--md-bg);color:var(--md);border-color:var(--md-line)}
+.chip.l[aria-pressed="true"]{background:var(--lo-bg);color:var(--lo);border-color:var(--lo-line)}
+.chip:focus-visible,#q:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#q{font:inherit;font-size:13px;padding:6px 12px;border-radius:7px;border:1px solid var(--line);
+  background:var(--frame);color:var(--ink);min-width:210px;flex:1 1 210px;max-width:340px}
+#q::placeholder{color:var(--faint)}
+.count{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:auto}
+
+/* files */
+.file{margin-top:34px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:var(--frame);scroll-margin-top:66px}
+h2{scroll-margin-top:66px}
+.fhead{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;
+  flex-wrap:wrap;gap:10px;align-items:baseline}
+.fname{font-family:var(--mono);font-size:14px;font-weight:620;letter-spacing:-.01em}
+.fmeta{font-size:12px;color:var(--faint);font-family:var(--mono)}
+.pips{margin-left:auto;display:flex;gap:5px;align-items:center}
+.pip{font-family:var(--mono);font-size:11px;font-weight:650;padding:2px 8px;border-radius:5px}
+.pip.h{background:var(--hi-bg);color:var(--hi)}
+.pip.m{background:var(--md-bg);color:var(--md)}
+.pip.l{background:var(--lo-bg);color:var(--lo)}
+.rows{display:flex;flex-direction:column}
+.f{display:grid;grid-template-columns:74px 1fr 132px;gap:0 16px;padding:14px 18px 14px 16px;
+  border-top:1px solid var(--line-soft);border-left:3px solid transparent}
+.f:first-child{border-top:none}
+.f.h{border-left-color:var(--hi)} .f.m{border-left-color:var(--md)}
+.f.l{border-left-color:var(--lo-line)}
+.f .id{font-family:var(--mono);font-size:11.5px;font-weight:650;letter-spacing:.02em}
+.f.h .id{color:var(--hi)} .f.m .id{color:var(--md)} .f.l .id{color:var(--lo)}
+.f .tag{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);
+  margin-top:3px;letter-spacing:.05em}
+.f .issue{font-size:14px}
+.f .fix{font-size:13px;color:var(--muted);margin-top:7px;padding-top:7px;
+  border-top:1px dashed var(--line)}
+.f .fix b{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--faint);
+  text-transform:uppercase;font-weight:650;display:block;margin-bottom:2px}
+.f .loc{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right}
+@media (max-width:720px){
+  .f{grid-template-columns:1fr;gap:6px}
+  .f .loc{text-align:left}
+}
+.empty{padding:30px 18px;text-align:center;color:var(--faint);font-size:14px}
+
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--faint)}
+footer a{color:var(--muted)}
+
+@media print{
+  .bar-tools{display:none}
+  .page{max-width:none;padding:0}
+  .file,.pr,.sv,.graphwrap{break-inside:avoid}
+  .f{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page" style="padding:28px 24px"><h2 style="margin-top:0">Fix in order</h2><div class="prio"><div class="pr"><div class="rank">1</div><div><h3>The user&#x27;s description never leaves the first topic.</h3><p><code>Discover</code> writes <code>Global.problemDescription</code>. It <em>declares</em> <code>problemStatementText</code> as an output but never assigns it, so file 1&#x27;s binding at L47 — the only unconditional write to <code>Global.problemStatementText</code> in the agent — always writes blank. Classification, summary, submission and both PMO topics then read that empty variable (CC-2, D-H1). The title is generated from a blank string, the summary shows an empty Description, the readiness reports render nothing where the problem statement should be, and <code>Submit</code>&#x27;s required-field guard can never pass (S-H6). <em>One rename across five files fixes the highest-impact data defect in the agent, and it is the prerequisite for fix 2.</em></p></div></div><div class="pr"><div class="rank">2</div><div><h3>Nothing can be submitted through the agent today.</h3><p><code>Validate Intake Summary Before Submission</code> has no <code>elseActions</code> on <code>branchOnConfirm</code> (V-H1), so answering <em>&quot;Yes, looks good&quot;</em> falls off the end of the topic. The approval flag and the hand-off to Submit are both buried inside the <em>&quot;No&quot;</em> branch. The only path to submission is to say &quot;No&quot; and then successfully rename a field. Even if a user gets there, <code>Submit</code> stores the literal string <code>Now()</code> as the submission timestamp (S-H1), sets a status value that exists in neither the doc nor the app (S-H2), never invokes a workflow, and never tells the user anything happened (S-H3).</p></div></div><div class="pr"><div class="rank">3</div><div><h3>The audit trail required by the NITRO document is not being written.</h3><p>p.4 commits to <em>&quot;every significant action written to an append-only audit trail in Dataverse.&quot;</em> In practice: <code>Initiate</code> calls an audit flow but discards the <code>success</code> result (I-H1); <code>Generate Intake Audit Documentation</code> writes nothing to Dataverse at all and its &quot;package&quot; is a hardcoded paragraph about the agent rather than the request (A-H1, A-H2); and the two correlation IDs are non-unique timestamps that cannot be joined (CC-7). With UAT underway and Q3 2026 go-live, this is the finding most likely to fail a governance check rather than a functional one.</p></div></div></div><div class="warnbox"><strong>⚠ Sequencing warning — do not fix V-H1 before D-H1.</strong> Today the V-H1 dead end is inadvertently acting as a circuit breaker. <code>Submit</code>&#x27;s required-field guard tests <code>Global.problemStatementText</code>, which is always blank, so the repair branch always fires; that branch calls <code>CaptureNeed</code> — which is the <em>full</em> <code>Discover</code> topic — re-running the create-request flow and spawning a duplicate Dataverse record (S-H5), then chaining onward through Classify → Validate → Submit. Closing the V-H1 dead end on its own converts that into an unbounded loop that writes a new intake record on every pass. Land D-H1 (and the S-H5/S-H6 repair rewrite) first, then V-H1.</div></div>
+</body>
+</html>
