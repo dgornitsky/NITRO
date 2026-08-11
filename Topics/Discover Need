@@ -1,0 +1,139 @@
+kind: AdaptiveDialog
+modelDisplayName: Discover Business Need and Intake Requirements
+modelDescription: Trigger when a user needs help describing a business problem, opportunity, request, or initiative and the underlying need is not yet clearly defined. Guide the user through structured discovery questions to capture objectives, pain points, desired outcomes, business impact, stakeholders, and success measures. Use only during discovery and requirements elicitation; do not classify the request, perform governance review, submit records, or create Prism projects.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: SendActivity
+      id: sendActivity_nnFxwG
+      activity: Sure — let's get started.
+
+    - kind: Question
+      id: question_rYtlPL
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: Global.problemDescription
+      prompt: |-
+        Tell me about what you need. 
+
+        Feel free to include things like:
+        1. Which systems might be involved 
+        2. Who's sponsoring it
+        3. Any deadlines, and whether there's a cost or revenue benefit — I'll help organize the details afterward.
+      entity:
+        kind: StringPrebuiltEntity
+        sensitivityLevel: None
+
+    - kind: ConditionGroup
+      id: conditionGroup_Tu6XDE
+      conditions:
+        - id: conditionItem_wm1uW0
+          condition: =IsBlank(Global.problemDescription)
+          actions:
+            - kind: GotoAction
+              id: LnbhG1
+              actionId: question_rYtlPL
+
+    - kind: SetVariable
+      id: bArNRF
+      displayName: initialize probe counter
+      variable: Global.NeedProbeCount
+      value: 0
+
+    - kind: ConditionGroup
+      id: v7Bwdg
+      conditions:
+        - id: PIhJSv
+          condition: =Len(Trim(Global.problemDescription)) < 15 And Global.NeedProbeCount < 1
+          actions:
+            - kind: SetVariable
+              id: uSHBeS
+              variable: Global.NeedProbeCount
+              value: 1
+
+            - kind: Question
+              id: rWeiog
+              displayName: Problem Statement Clarification
+              interruptionPolicy:
+                allowInterruption: true
+
+              variable: Global.problemDescription
+              prompt: |-
+                Can you tell me a bit more about what's not working or what you're 
+                   trying to achieve?
+              entity:
+                kind: StringPrebuiltEntity
+                sensitivityLevel: None
+
+    - kind: SetVariable
+      id: initFlowRetryCount
+      displayName: initialize flow retry counter
+      variable: Global.VarFlowRetryCount
+      value: 0
+
+    - kind: InvokeFlowAction
+      id: invokeFlowAction_1hZ68O
+      latencyMessageSettings:
+        allowLatencyMessage: false
+
+      input:
+        binding:
+          email: =System.User.Email
+          text: =Global.problemDescription
+          text_1: =System.Conversation.Id
+
+      output:
+        binding:
+          newrequestid: Global.VarProjectIntakeRequestId
+
+      flowId: c3d4732b-c47e-f111-ab0e-6045bd03e95a
+
+    - kind: ConditionGroup
+      id: conditionGroup_hk2ez7
+      conditions:
+        - id: conditionItem_rvIFKR
+          condition: =Global.VarProjectIntakeRequestId = Blank() && Global.VarFlowRetryCount < 2
+          actions:
+            - kind: SetVariable
+              id: incrementFlowRetryCount
+              variable: Global.VarFlowRetryCount
+              value: =Global.VarFlowRetryCount + 1
+
+            - kind: SendActivity
+              id: sendActivity_yl8iWz
+              activity: Something went wrong saving your request. Let me try again.
+
+            - kind: GotoAction
+              id: jPSlbo
+              actionId: invokeFlowAction_1hZ68O
+
+        - id: conditionItem_finalFail
+          condition: =Global.VarProjectIntakeRequestId = Blank() && Global.VarFlowRetryCount >= 2
+          actions:
+            - kind: SendActivity
+              id: sendActivity_finalFailMsg
+              activity: I'm still having trouble saving your request. Please contact PMO directly, or try again in a few minutes.
+
+            - kind: EndDialog
+              id: endAfterFailure
+
+      elseActions:
+        - kind: BeginDialog
+          id: NswS45
+          dialog: nod_NITROIntakeAgent.topic.Untitled
+
+inputType:
+  properties:
+    problemStatementText:
+      displayName: problemStatementText
+      type: String
+
+outputType:
+  properties:
+    problemStatementText:
+      displayName: problemStatementText
+      description: Captures the user's initial description of the business problem, opportunity, request, or desired outcome. Expected to contain free-form natural language describing the underlying need. May be incomplete or ambiguous and should be refined through discovery questions. Used by the Discovery workflow to generate follow-up questions, build the intake summary, and support request classification.
+      type: String
