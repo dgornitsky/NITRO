@@ -205,7 +205,7 @@ Screens:
                                         varProjectRec.nod_SubmittedBy,
                                         "IT Estimate Complete — " & varProjectRec.'Request Title',
                                         _emailBody,
-                                        { Cc: "dgornitsky@nationaloak.com", IsHtml: true }
+                                        { Cc: varPMOEmail, IsHtml: true }
                                     ),
                                     Notify("Estimate submitted, but the notification email failed to send.", NotificationType.Warning)
                                 )
@@ -224,7 +224,7 @@ Screens:
                                 }
                             );
 
-                            RemoveIf(colEstimateQueue, 'IntakeID Request' = varProjectRec.'IntakeID Request');
+                            RemoveIf(colEstimateQueue, 'Project Intake Request' = varProjectRec.'Project Intake Request');
 
                             Notify("Estimate submitted to PMO.", NotificationType.Success);
                             Set(varProjectRec,        Blank());
@@ -334,9 +334,12 @@ Screens:
                           );
 
                           // 3. Load selected request into working variables (no status mutation on select)
-                          Set(varProjectRec,            ThisItem);
-                          Set(varSelectedIntakeRequest, ThisItem);
-                          Set(varITEstimate,            ThisItem);
+                          With({_rec: LookUp('Project Intake Requests',
+                                  'Project Intake Request' = ThisItem.'Project Intake Request')},
+                              Set(varProjectRec,            _rec);
+                              Set(varSelectedIntakeRequest, _rec);
+                              Set(varITEstimate,            _rec)
+                          );
                           Set(varSelectedCategory,      ThisItem.'Project Category');
                           Set(varITEstimateMode,
                               If(
@@ -379,41 +382,41 @@ Screens:
                               BorderColor: |-
                                 =
                                 If(
-                                    Text(ThisItem.'IT Estimate Status') = "In Review",
-                                    RGBA(245, 158, 11, 1),
+                                    ThisItem.'IT Estimate Status' = 'IT Estimate Status (Project Intake Requests)'.'In Review',
+                                    Color.Orange,
                                     Color.Transparent
                                 )
                               BorderThickness: |-
                                 =
                                 If(
-                                    Text(ThisItem.'IT Estimate Status') = "In Review",
+                                    ThisItem.'IT Estimate Status' = 'IT Estimate Status (Project Intake Requests)'.'In Review',
                                     1,
                                     0
                                 )
                               Color: |-
                                 =
                                 Switch(
-                                    Text(ThisItem.'IT Estimate Status'),
-                                    "Submitted to IT",     gblTheme.ColorDanger,
-                                    "Received",           gblTheme.ColorDanger,
+                                    ThisItem.'IT Estimate Status',
+                                    'IT Estimate Status (Project Intake Requests)'.'Information Needed',     gblTheme.ColorDanger,
+                                    'IT Estimate Status (Project Intake Requests)'.Received,           gblTheme.ColorDanger,
 
                                     // ✅ NEW In Review text color
-                                    "In Review",          RGBA(180, 83, 9, 1),
+                                    'IT Estimate Status (Project Intake Requests)'.'In Review',          Color.DarkOrange,
 
-                                    "IT Estimate Complete", gblTheme.ColorSuccess,
+                                    'IT Estimate Status (Project Intake Requests)'.Complete, gblTheme.ColorSuccess,
                                     gblTheme.ColorTextSecondary
                                 )
                               Fill: |-
                                 =
                                 Switch(
-                                    Text(ThisItem.'IT Estimate Status'),
-                                    "Submitted to IT",     gblTheme.ColorDangerBg,
-                                    "Received",           gblTheme.ColorDangerBg,
+                                    ThisItem.'IT Estimate Status',
+                                    'IT Estimate Status (Project Intake Requests)'.'Information Needed',     gblTheme.ColorDangerBg,
+                                    'IT Estimate Status (Project Intake Requests)'.Received,           gblTheme.ColorDangerBg,
 
                                     // ✅ NEW In Review color
-                                    "In Review",          RGBA(254, 243, 199, 1),
+                                    'IT Estimate Status (Project Intake Requests)'.'In Review',          Color.LightGoldenRodYellow,
 
-                                    "IT Estimate Complete", gblTheme.ColorSuccessBg,
+                                    'IT Estimate Status (Project Intake Requests)'.Complete, gblTheme.ColorSuccessBg,
                                     gblTheme.ColorSurfaceMuted
                                 )
                               FontWeight: =FontWeight.Semibold
@@ -460,9 +463,9 @@ Screens:
                         - recRowBottom:
                             Control: Rectangle@2.3.0
                             Properties:
-                              BorderColor: =RGBA(229, 231, 235, 1)
+                              BorderColor: =gblTheme.ColorBorder
                               BorderThickness: =1
-                              Fill: =RGBA(229, 231, 235, 1)
+                              Fill: =gblTheme.ColorBorderStrong
                               Height: =1
                               OnSelect: =Select(Parent)
                               Width: =Parent.TemplateWidth - 16
@@ -1029,7 +1032,7 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
-            Fill: =RGBA(0, 0, 0, 0.45)
+            Fill: =gblTheme.ColorScrim
             Height: =App.Height
             Visible: =varIsSubmitting
             Width: =App.Width
@@ -1116,7 +1119,7 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  Fill: =RGBA(248, 249, 250, 1)
+                  Fill: =gblTheme.ColorSurface
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =16
@@ -1195,7 +1198,7 @@ Screens:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              Fill: =RGBA(249, 250, 251, 1)
+                              Fill: =gblTheme.ColorSurface
                               FillPortions: =0
                               Height: =40
                               LayoutAlignItems: =LayoutAlignItems.Center
@@ -1222,14 +1225,14 @@ Screens:
                         - recMessageDivider:
                             Control: Rectangle@2.3.0
                             Properties:
-                              Fill: =RGBA(229, 231, 235, 1)
+                              Fill: =gblTheme.ColorBorder
                               Height: =1
                               LayoutMinHeight: =1
                               LayoutMinWidth: =16
                         - txtContactMessage:
                             Control: ModernTextInput@1.1.0
                             Properties:
-                              BorderColor: =RGBA(229, 231, 235, 1)
+                              BorderColor: =gblTheme.ColorBorder
                               BorderThickness: =0
                               Fill: =gblTheme.ColorSurface
                               Height: =160
@@ -1261,7 +1264,7 @@ Screens:
                               - btnOpenTeamsChat:
                                   Control: Button@0.0.45
                                   Properties:
-                                    BasePaletteColor: =RGBA(98,100,167,1)
+                                    BasePaletteColor: =Color.Purple
                                     DisplayMode: |-
                                       =If(
                                       Len(Trim(txtContactMessage.Text)) > 0,
@@ -1296,7 +1299,7 @@ Screens:
                                                                                 Collect(colEstimateAudit,
                                                                                     {
                                                                                         EventType:   "Info Requested (Teams)",
-                                                                                        ChangedBy:   varCurrentSystemUserId,
+                                                                                        ChangedBy:   varAppUser.Name,
                                                                                         ChangedAt:   Now(),
                                                                                         Notes:       txtContactMessage.Text,
                                                                                         StatusColor: 'BadgeCanvas.ThemeColor'.Warning
@@ -1312,7 +1315,7 @@ Screens:
                                   Control: Button@0.0.45
                                   Properties:
                                     Appearance: ='ButtonCanvas.Appearance'.Secondary
-                                    BasePaletteColor: =gblColorText
+                                    BasePaletteColor: =gblTheme.ColorTextPrimary
                                     DisplayMode: |-
                                       =If(
                                       Len(Trim(txtContactMessage.Text)) > 0,
@@ -1330,7 +1333,7 @@ Screens:
                                                                                     varProjectRec.nod_SubmittedBy,
                                                                                     "More Information Needed — " & varProjectRec.'Request Title',
                                                                                     "<p>...</p>",
-                                                                                    { Cc: "pmo@nationaloak.com", IsHtml: true }
+                                                                                    { Cc: varPMOEmail, IsHtml: true }
                                                                                 );
                                                                                 Patch(
                                                                                     'Project Intake Requests',
@@ -1344,14 +1347,14 @@ Screens:
                                                                                 Collect(colEstimateAudit,
                                                                                     {
                                                                                         EventType:   "Info Requested",
-                                                                                        ChangedBy:   varCurrentSystemUserId,
+                                                                                        ChangedBy:   varAppUser.Name,
                                                                                         ChangedAt:   Now(),
                                                                                         Notes:       txtContactMessage.Text,
                                                                                         StatusColor: 'BadgeCanvas.ThemeColor'.Warning
                                                                                     }
                                                                                 );
                                                                                 Notify(
-                                                                                    "Email sent to " & varProjectRec.nod_SubmittedBy & " (CC: pmo@nationaloak.com)",
+                                                                                    "Email sent to " & varProjectRec.nod_SubmittedBy & " (CC: " & varPMOEmail & ")",
                                                                                     NotificationType.Success
                                                                                 );
                                                                                 Set(varShowContactPanel, false);
@@ -1565,7 +1568,7 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
-            Fill: =RGBA(0, 0, 0, 0.35)
+            Fill: =gblTheme.ColorScrim
             Height: =App.Height
             Visible: =varEstimateInputSelect
             Width: =App.Width
@@ -1944,18 +1947,15 @@ Screens:
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
                         OnSelect: |-
-                          =
-                          Set(varEstimateInputSelect, false);
-
-                                  Reset(radEstimateHours);
-                                  Reset(radEstimateITSystems);
-                                  Reset(dtpStartMonth);
-
-                                  Set(varEstimateHours, Blank());
-                                  Set(varEstimateSystems, Blank());
-                                  Set(varEstimateStartMonth, Blank());
-                                  Set(varEffortScore, 0);
-                                  Set(varEffortLabel, Blank())
+                          =Set(varEstimateInputSelect, false);
+                          Reset(radEstimateHours);
+                          Reset(radEstimateITSystems);
+                          Reset(dtpStartMonth);
+                          Set(varEstimateHours, Blank());
+                          Set(varEstimateSystems, Blank());
+                          Set(varEstimateStartMonth, Blank());
+                          Set(varEffortScore, 0);
+                          Set(varEffortLabel, Blank());
                         Text: ="Cancel"
                         Width: =120
                   - btnSaveEstimateModal:
@@ -2017,7 +2017,7 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
-            Fill: =RGBA(0, 0, 0, 0.5)
+            Fill: =gblTheme.ColorScrim
             Height: =App.Height
             Visible: =varShowNotesPanel
             Width: =App.Width
@@ -2090,7 +2090,7 @@ Screens:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
-                        Fill: =RGBA(248, 249, 250, 1)
+                        Fill: =gblTheme.ColorSurface
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =gblTheme.Space3
@@ -2113,7 +2113,7 @@ Screens:
                         - txtEstimateNotes:
                             Control: ModernTextInput@1.1.0
                             Properties:
-                              BorderColor: =RGBA(229, 231, 235, 1)
+                              BorderColor: =gblTheme.ColorBorder
                               BorderThickness: =1
                               Default: =varEstimateNotesText
                               Fill: =gblTheme.ColorSurface

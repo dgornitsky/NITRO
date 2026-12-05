@@ -66,6 +66,7 @@ Set(gblTheme, {
     ColorBorder:            RGBA(214, 220, 229, 1),
     ColorBorderStrong:      RGBA(160, 170, 184, 1),
     ColorOverlay:           RGBA(20, 24, 31, 0.45),
+    ColorScrim:             RGBA(15, 23, 42, 0.5),
 
     // Text
     ColorTextPrimary:   RGBA(20, 24, 31, 1),
@@ -204,10 +205,10 @@ If(
     )
 );
 // ─── 8. ROLE FLAGS ───────────────────────────────────────────────────────────
-Set(varIsAdmin,             If(varAppUser.IsAdmin             = true, true, false));
-Set(varIsPMO,               If(varAppUser.IsPMO               = true, true, false));
-Set(varIsITEstimateManager, If(varAppUser.IsITEstimateManager = true, true, false));
-Set(varIsApprover,          If(varAppUser.IsApprover          = true, true, false));
+Set(varIsAdmin,             varAppUser.IsAdmin             = true);
+Set(varIsPMO,               varAppUser.IsPMO               = true);
+Set(varIsITEstimateManager, varAppUser.IsITEstimateManager = true);
+Set(varIsApprover,          varAppUser.IsApprover          = true);
 Set(varCanEdit,             varIsAdmin Or varIsPMO);
 Set(varAppReady,            true);
 
@@ -234,6 +235,7 @@ Set(varGuideTab,            "");
 Set(varSelectedRequestId,   "");
 Set(varQueueCollapsed,      false);
 Set(varIsSaving, false);
+Set(varPMOEmail, "");
 
 // ─── 10. INTAKE / WIZARD STATE ───────────────────────────────────────────────
 Set(varWizardStep,           0);
@@ -288,7 +290,7 @@ Set(varPMOActiveTab,        "Triage");
 Set(varSelectedPMORecord,   Blank());
 
 // ─── 14. APPROVAL SCREEN STATE ───────────────────────────────────────────────
-Set(varSelectedApprovalRec, "");
+//Set(varSelectedApprovalRec, Blank());
 
 // ─── 15. WIZARD STEP STATES (future screens) ─────────────────────────────────
 Set(varReqWizardStep,       0);
@@ -297,6 +299,7 @@ Set(varScheduleWizardStep,  0);
 Set(varSelectedActiveProject, "");
 Set(varSelectedProject,       "");
 Set(varMyRequestsFilter,    "All");
+Set(varEnvironmentLabel, "");
 
 // ─── 16. CHOICES + USER PROFILE (parallel) ────────────────────────────────────
 Concurrent(
@@ -315,7 +318,20 @@ Concurrent(
         ComplexCalcs:    Choices('Are there complex calculations and/or Rules? (Project Intake Requests)')
     }),
     Set(gblCurrentUser, User()),
-    Set(gblSessionId,   GUID())
+    Set(gblSessionId,   GUID()),
+    Set(
+        varPMOEmail,
+        Coalesce(
+            LookUp(
+                'Environment Variable Values',
+                'Environment Variable Definition'.'Schema Name' = "nod_NITROPMOEmail"
+            ).Value,
+            LookUp(
+                'Environment Variable Definitions',
+                'Schema Name' = "nod_NITROPMOEmail"
+            ).'Default Value'
+        )
+    )
 );
 
 // ─── 17. STATIC COLLECTIONS ───────────────────────────────────────────────────
